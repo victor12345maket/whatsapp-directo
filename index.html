@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WhatsApp Directo</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    :root {
+      --bg-dark: #111b21;
+      --panel-bg: #202c33;
+      --chat-bg: #0b141a;
+      --green-msg: #005c4b;
+      --gray-msg: #202c33;
+      --accent: #00a884;
+      --text: #e9edef;
+      --muted: #8696a0;
+      --border: #2a3942;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: #090e11;
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 1100px;
+      height: 94vh;
+      background: var(--bg-dark);
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    /* Barra Lateral */
+    .sidebar {
+      background: var(--bg-dark);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .sidebar-header {
+      background: var(--panel-bg);
+      padding: 13px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sidebar-header h1 {
+      font-size: 1.18rem;
+      color: var(--accent);
+    }
+
+    .my-id-bar {
+      background: #182229;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .my-id-bar input {
+      background: #0b141a;
+      border: 1px solid var(--border);
+      color: #34d399;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      width: 105px;
+      font-size: 0.85rem;
+    }
+
+    .search-box {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .search-box input {
+      width: 100%;
+      background: var(--panel-bg);
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .chat-list {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: 75px;
+    }
+
+    .chat-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(42, 57, 66, 0.4);
+    }
+
+    .chat-item:hover { background: #182229; }
+    .chat-item.active { background: #2a3942; }
+
+    .avatar-wrap { position: relative; flex-shrink: 0; }
+
+    .avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #374248;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+    }
+
+    .online-dot {
+      position: absolute;
+      bottom: 1px;
+      right: 1px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--bg-dark);
+    }
+
+    .online-dot.offline { background: #64748b; }
+
+    .chat-info { flex: 1; min-width: 0; }
+    .chat-top { display: flex; justify-content: space-between; margin-bottom: 3px; }
+    .chat-top strong { font-size: 0.95rem; }
+    .chat-top small { font-size: 0.72rem; color: var(--muted); }
+
+    .chat-preview {
+      font-size: 0.82rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Botón Flotante '+' */
+    .fab-add {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: var(--accent);
+      color: #0b141a;
+      border: none;
+      font-size: 1.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 15;
+    }
+
+    .fab-add:hover { background: #06cf9c; }
+
+    /* Panel Desplegable '+' */
+    .add-drawer {
+      position: absolute;
+      bottom: 84px;
+      right: 16px;
+      left: 16px;
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+      display: none;
+      z-index: 20;
+    }
+
+    .add-drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .add-drawer-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .add-drawer-row input {
+      flex: 1;
+      background: #111b21;
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .add-drawer-row button {
+      background: var(--accent);
+      color: #0b141a;
+      border: none;
+      padding: 0 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Ventana de Chat */
+    .chat-window {
+      display: flex;
+      flex-direction: column;
+      background: var(--chat-bg);
+      background-image: radial-gradient(#182229 1px, transparent 1px);
+      background-size: 20px 20px;
+      position: relative;
+    }
+
+    .chat-header {
+      background: var(--panel-bg);
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-user { display: flex; align-items: center; gap: 12px; }
+    .header-user small { display: block; color: var(--accent); font-size: 0.78rem; }
+    .header-user small.offline-text { color: var(--muted); }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 1.05rem;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .icon-btn:hover { background: #2a3942; color: var(--text); }
+
+    .messages-area {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      scroll-behavior: smooth;
+    }
+
+    .msg {
+      max-width: 72%;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.94rem;
+      line-height: 1.4;
+      word-wrap: break-word;
+    }
+
+    .msg.sent { align-self: flex-end; background: var(--green-msg); border-top-right-radius: 0; }
+    .msg.received { align-self: flex-start; background: var(--gray-msg); border-top-left-radius: 0; }
+    .msg.system {
+      align-self: center;
+      background: rgba(32, 44, 51, 0.9);
+      color: #fbbf24;
+      font-size: 0.8rem;
+      padding: 6px 14px;
+      border-radius: 16px;
+    }
+
+    .voice-bubble {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .play-voice-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent);
+      color: #0b141a;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .msg-meta {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.68rem;
+      color: rgba(233, 237, 239, 0.65);
+      margin-top: 4px;
+    }
+
+    .ticks { color: #53bdeb; font-weight: bold; }
+
+    .scroll-down-btn {
+      position: absolute;
+      bottom: 74px;
+      right: 22px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    .input-area {
+      background: var(--panel-bg);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .input-area input {
+      flex: 1;
+      background: #2a3942;
+      border: none;
+      padding: 11px 14px;
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.94rem;
+      outline: none;
+    }
+
+    .mic-btn {
+      background: #2a3942;
+      color: var(--text);
+      border: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .send-btn {
+      background: var(--accent);
+      color: #0b141a;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (max-width: 700px) {
+      .app-container { height: 100vh; border-radius: 0; grid-template-columns: 1fr; }
+      .sidebar.hidden-mobile { display: none; }
+      .chat-window.hidden-mobile { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Barra Lateral -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <h1>💬 WhatsApp</h1>
+        <span id="estadoRed" style="font-size:0.78rem; color:#fbbf24;">Conectando...</span>
+      </div>
+
+      <!-- Tu número único automático -->
+      <div class="my-id-bar">
+        <span>📱 Tu número:</span>
+        <div style="display:flex; gap:4px; align-items:center;">
+          <input type="text" id="miNumeroInput" maxlength="12" title="Tu número único asignado">
+          <button class="icon-btn" onclick="copiarMiNumero()" title="Copiar mi número" style="font-size:0.85rem;">📋</button>
+          <button class="icon-btn" onclick="cambiarMiNumero()" title="Guardar cambio" style="font-size:0.85rem;">✓</button>
+        </div>
+      </div>
+
+      <!-- Buscador -->
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Buscar chat..." oninput="renderizarLista()">
+      </div>
+
+      <div class="chat-list" id="chatList"></div>
+
+      <!-- Cuadro de agregar contacto (Oculto hasta tocar '+') -->
+      <div class="add-drawer" id="addDrawer">
+        <div class="add-drawer-header">
+          <span>Nuevo chat por número</span>
+          <button class="icon-btn" onclick="cerrarAgregar()" style="padding:2px 6px;">✕</button>
+        </div>
+        <div class="add-drawer-row">
+          <input type="tel" id="nuevoNumeroInput" placeholder="Ej: 482910">
+          <button onclick="conectarDirecto()">Ir ➤</button>
+        </div>
+      </div>
+
+      <!-- Botón flotante '+' -->
+      <button class="fab-add" onclick="toggleAgregar()" title="Nuevo chat">+</button>
+    </aside>
+
+    <!-- Ventana de Chat -->
+    <main class="chat-window" id="chatWindow">
+      <div class="chat-header">
+        <div class="header-user">
+          <button class="icon-btn" id="backBtn" onclick="volverLista()" style="display:none;">⬅️</button>
+          <div class="avatar" id="activeAvatar">🤖</div>
+          <div>
+            <strong id="activeName">Bot de Prueba</strong>
+            <small id="activeStatus">en línea</small>
+          </div>
+        </div>
+        <button class="icon-btn" onclick="vaciarChatActual()" title="Vaciar chat">🗑️</button>
+      </div>
+
+      <div class="messages-area" id="messagesArea" onscroll="verificarScroll()"></div>
+      <button class="scroll-down-btn" id="scrollDownBtn" onclick="bajarAlFinal()">⬇️</button>
+
+      <div class="input-area">
+        <input type="text" id="msgInput" placeholder="Escribe un mensaje...">
+        <button class="mic-btn" onclick="enviarNotaVoz()" title="Enviar nota de voz">🎤</button>
+        <button class="send-btn" onclick="enviarMensaje()">Enviar ➤</button>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const PREFIJO = "victor12345maket-wa-";
+    let peer = null;
+    let conexiones = {};
+    let colaPendiente = {};
+
+    function generarNumeroUnico() {
+      return String(Math.floor(100000 + Math.random() * 899999));
+    }
+
+    let miNumero = "";
+    try {
+      miNumero = sessionStorage.getItem('wa_gh_num') || "";
+      if (!miNumero) {
+        miNumero = generarNumeroUnico();
+        sessionStorage.setItem('wa_gh_num', miNumero);
+      }
+    } catch (e) {
+      miNumero = generarNumeroUnico();
+    }
+
+    document.getElementById('miNumeroInput').value = miNumero;
+
+    const botDefault = {
+      id: "bot",
+      numero: "bot",
+      nombre: "Bot de Prueba",
+      avatar: "🤖",
+      esBot: true,
+      enLinea: true,
+      mensajes: [
+        { texto: "¡Hola! Tu número único es " + miNumero + ". Pásale el enlace de esta página a un amigo, dale a '+' abajo a la derecha, pon su número y hablen en vivo.", tipo: "received", hora: "10:00", esAudio: false }
+      ]
+    };
+
+    let chats = [];
+    try {
+      const guardado = sessionStorage.getItem('wa_gh_chats');
+      chats = guardado ? JSON.parse(guardado) : [botDefault];
+    } catch (e) {
+      chats = [botDefault];
+    }
+
+    let chatActivoId = chats[0].id;
+
+    function guardar() {
+      try {
+        sessionStorage.setItem('wa_gh_chats', JSON.stringify(chats));
+        sessionStorage.setItem('wa_gh_num', miNumero);
+      } catch (e) {}
+    }
+
+    function horaActual() {
+      const d = new Date();
+      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+
+    function escapar(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function copiarMiNumero() {
+      try { navigator.clipboard.writeText(miNumero); } catch (e) {}
+      const estado = document.getElementById('estadoRed');
+      const previo = estado.textContent;
+      estado.textContent = "📋 ¡Copiado!";
+      setTimeout(() => { estado.textContent = previo; }, 1500);
+    }
+
+    function toggleAgregar() {
+      const drawer = document.getElementById('addDrawer');
+      const estaAbierto = drawer.style.display === 'block';
+      drawer.style.display = estaAbierto ? 'none' : 'block';
+      if (!estaAbierto) document.getElementById('nuevoNumeroInput').focus();
+    }
+
+    function cerrarAgregar() {
+      document.getElementById('addDrawer').style.display = 'none';
+    }
+
+    function conectarDirecto() {
+      const input = document.getElementById('nuevoNumeroInput');
+      const numero = input.value.replace(/\D/g, '');
+      if (!numero || numero === miNumero) return;
+
+      input.value = '';
+      cerrarAgregar();
+      const chat = obtenerOCrearChat(numero, false);
+      seleccionarChat(chat.id);
+      enlazarContacto(numero);
+    }
+
+    document.getElementById('nuevoNumeroInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') conectarDirecto();
+      if (e.key === 'Escape') cerrarAgregar();
+    });
+
+    function iniciarRed(num) {
+      const estado = document.getElementById('estadoRed');
+      if (typeof Peer === 'undefined') {
+        estado.textContent = "⚠️ Sin red P2P";
+        estado.style.color = "#f87171";
+        return;
+      }
+
+      if (peer) { try { peer.destroy(); } catch (e) {} }
+      estado.textContent = "⏳ Conectando...";
+      estado.style.color = "#fbbf24";
+
+      peer = new Peer(PREFIJO + num);
+
+      peer.on('open', () => {
+        estado.textContent = "🟢 En línea";
+        estado.style.color = "#34d399";
+        chats.forEach(c => { if (!c.esBot) enlazarContacto(c.numero); });
+      });
+
+      peer.on('error', err => {
+        if (err.type === 'unavailable-id') {
+          miNumero = generarNumeroUnico();
+          document.getElementById('miNumeroInput').value = miNumero;
+          guardar();
+          iniciarRed(miNumero);
+        } else if (err.type === 'peer-unavailable') {
+          const destino = err.message.replace('Could not connect to peer ' + PREFIJO, '');
+          actualizarEstadoChat(destino, false);
+          if (colaPendiente[destino] && colaPendiente[destino].length > 0) {
+            colaPendiente[destino] = [];
+            const chat = chats.find(c => c.numero === destino);
+            if (chat) {
+              chat.mensajes.push({
+                texto: "⚪ Este usuario no está usando la app ahora mismo (desconectado).",
+                tipo: "system",
+                hora: horaActual()
+              });
+              guardar();
+              if (chatActivoId === chat.id) renderizarChat();
+            }
+          }
+        }
+      });
+
+      peer.on('connection', conn => {
+        const numRemitente = conn.peer.replace(PREFIJO, '');
+        obtenerOCrearChat(numRemitente, true);
+        escucharConexion(conn, numRemitente);
+      });
+    }
+
+    function obtenerOCrearChat(numero, estaEnLinea) {
+      let chat = chats.find(c => c.numero === numero);
+      if (!chat) {
+        chat = {
+          id: "chat-" + numero,
+          numero: numero,
+          nombre: "Usuario " + numero,
+          avatar: "👤",
+          esBot: false,
+          enLinea: estaEnLinea,
+          mensajes: []
+        };
+        chats.unshift(chat);
+        guardar();
+        renderizarLista();
+      }
+      return chat;
+    }
+
+    function escucharConexion(conn, numero) {
+      conn.on('open', () => {
+        conexiones[numero] = conn;
+        actualizarEstadoChat(numero, true);
+        if (colaPendiente[numero] && colaPendiente[numero].length > 0) {
+          colaPendiente[numero].forEach(paquete => conn.send(paquete));
+          colaPendiente[numero] = [];
+        }
+      });
+
+      conn.on('data', data => {
+        const chat = obtenerOCrearChat(numero, true);
+        chat.enLinea = true;
+        chat.mensajes.push({
+          texto: data.texto,
+          tipo: "received",
+          hora: horaActual(),
+          esAudio: Boolean(data.esAudio)
+        });
+        guardar();
+        renderizarLista();
+        if (chatActivoId === chat.id) {
+          renderizarChat();
+          bajarAlFinal();
+        }
+      });
+
+      conn.on('close', () => {
+        delete conexiones[numero];
+        actualizarEstadoChat(numero, false);
+      });
+    }
+
+    function enlazarContacto(numero) {
+      if (!peer || !peer.open) return;
+      if (conexiones[numero] && conexiones[numero].open) {
+        actualizarEstadoChat(numero, true);
+        return;
+      }
+      const conn = peer.connect(PREFIJO + numero);
+      escucharConexion(conn, numero);
+
+      setTimeout(() => {
+        if (!conn.open) actualizarEstadoChat(numero, false);
+      }, 3500);
+    }
+
+    function actualizarEstadoChat(numero, enLinea) {
+      const chat = chats.find(c => c.numero === numero);
+      if (chat) {
+        chat.enLinea = enLinea;
+        renderizarLista();
+        if (chatActivoId === chat.id) renderizarChat();
+      }
+    }
+
+    function cambiarMiNumero() {
+      const limpio = document.getElementById('miNumeroInput').value.replace(/\D/g, '');
+      if (limpio.length < 3) return;
+      miNumero = limpio;
+      guardar();
+      iniciarRed(miNumero);
+    }
+
+    function verificarScroll() {
+      const area = document.getElementById('messagesArea');
+      const btn = document.getElementById('scrollDownBtn');
+      btn.style.display = (area.scrollHeight - area.scrollTop - area.clientHeight) > 120 ? 'flex' : 'none';
+    }
+
+    function bajarAlFinal() {
+      const area = document.getElementById('messagesArea');
+      area.scrollTo({ top: area.scrollHeight, behavior: 'smooth' });
+    }
+
+    function reproducirVoz(texto) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const voz = new SpeechSynthesisUtterance(texto);
+        voz.lang = 'es-ES';
+        window.speechSynthesis.speak(voz);
+      }
+    }
+
+    function enviarNotaVoz() {
+      const input = document.getElementById('msgInput');
+      const texto = input.value.trim() || "Nota de voz";
+      input.value = '';
+      procesarEnvio(texto, true);
+    }
+
+    function enviarMensaje() {
+      const input = document.getElementById('msgInput');
+      const texto = input.value.trim();
+      if (!texto) return;
+      input.value = '';
+      procesarEnvio(texto, false);
+    }
+
+    function procesarEnvio(texto, esAudio) {
+      const chat = chats.find(c => c.id === chatActivoId);
+      if (!chat) return;
+
+      chat.mensajes.push({
+        texto,
+        tipo: "sent",
+        hora: horaActual(),
+        esAudio
+      });
+
+      guardar();
+      renderizarLista();
+      renderizarChat();
+      bajarAlFinal();
+
+      if (chat.esBot) {
+        document.getElementById('activeStatus').textContent = "escribiendo...";
+        setTimeout(() => {
+          chat.mensajes.push({
+            texto: "Soy el bot de prueba 🤖. Dale al botón '+' verde para agregar el número de alguien real.",
+            tipo: "received",
+            hora: horaActual(),
+            esAudio: false
+          });
+          document.getElementById('activeStatus').textContent = "🟢 en línea";
+          guardar();
+          renderizarLista();
+          renderizarChat();
+          bajarAlFinal();
+        }, 700);
+        return;
+      }
+
+      const conn = conexiones[chat.numero];
+      if (conn && conn.open) {
+        conn.send({ texto, esAudio });
+      } else {
+        if (!colaPendiente[chat.numero]) colaPendiente[chat.numero] = [];
+        colaPendiente[chat.numero].push({ texto, esAudio });
+        enlazarContacto(chat.numero);
+      }
+    }
+
+    document.getElementById('msgInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') enviarMensaje();
+    });
+
+    function renderizarLista() {
+      const filtro = document.getElementById('searchInput').value.toLowerCase();
+      const lista = document.getElementById('chatList');
+
+      lista.innerHTML = chats
+        .filter(c => c.nombre.toLowerCase().includes(filtro) || c.numero.includes(filtro))
+        .map(c => {
+          const ultimo = c.mensajes[c.mensajes.length - 1];
+          const preview = ultimo ? (ultimo.esAudio ? "🎤 Nota de voz" : ultimo.texto) : "Toca para escribir";
+          const activo = c.id === chatActivoId ? "active" : "";
+
+          return `
+            <div class="chat-item ${activo}" onclick="seleccionarChat('${c.id}')">
+              <div class="avatar-wrap">
+                <div class="avatar">${c.avatar}</div>
+                <span class="online-dot ${c.enLinea ? '' : 'offline'}"></span>
+              </div>
+              <div class="chat-info">
+                <div class="chat-top">
+                  <strong>${escapar(c.nombre)}</strong>
+                  <small>${ultimo ? ultimo.hora : ''}</small>
+                </div>
+                <div class="chat-preview">${escapar(preview)}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+    }
+
+    function seleccionarChat(id) {
+      chatActivoId = id;
+      cerrarAgregar();
+      renderizarLista();
+      renderizarChat();
+
+      const chat = chats.find(c => c.id === id);
+      if (chat && !chat.esBot) enlazarContacto(chat.numero);
+
+      if (window.innerWidth <= 700) {
+        document.getElementById('sidebar').classList.add('hidden-mobile');
+        document.getElementById('chatWindow').classList.remove('hidden-mobile');
+        document.getElementById('backBtn').style.display = 'inline-block';
+      }
+    }
+
+    function volverLista() {
+      document.getElementById('sidebar').classList.remove('hidden-mobile');
+      document.getElementById('chatWindow').classList.add('hidden-mobile');
+    }
+
+    function renderizarChat() {
+      const chat = chats.find(c => c.id === chatActivoId);
+      if (!chat) return;
+
+      document.getElementById('activeAvatar').textContent = chat.avatar;
+      document.getElementById('activeName').textContent = chat.nombre;
+
+      const statusEl = document.getElementById('activeStatus');
+      if (chat.esBot || chat.enLinea) {
+        statusEl.textContent = "🟢 en línea";
+        statusEl.classList.remove('offline-text');
+      } else {
+        statusEl.textContent = "⚪ desconectado (no responde)";
+        statusEl.classList.add('offline-text');
+      }
+
+      const area = document.getElementById('messagesArea');
+      area.innerHTML = chat.mensajes.map(m => {
+        if (m.tipo === 'system') return `<div class="msg system">${escapar(m.texto)}</div>`;
+        if (m.esAudio) {
+          const limpio = m.texto.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+          return `
+            <div class="msg ${m.tipo}">
+              <div class="voice-bubble">
+                <button class="play-voice-btn" onclick="reproducirVoz('${limpio}')">▶️</button>
+                <span>🎤 "${escapar(m.texto)}"</span>
+              </div>
+              <div class="msg-meta"><span>${m.hora}</span>${m.tipo === 'sent' ? '<span class="ticks">✓✓</span>' : ''}</div>
+            </div>
+          `;
+        }
+        return `
+          <div class="msg ${m.tipo}">
+            <div>${escapar(m.texto)}</div>
+            <div class="msg-meta"><span>${m.hora}</span>${m.tipo === 'sent' ? '<span class="ticks">✓✓</span>' : ''}</div>
+          </div>
+        `;
+      }).join('');
+
+      area.scrollTop = area.scrollHeight;
+      verificarScroll();
+    }
+
+    function vaciarChatActual() {
+      const chat = chats.find(c => c.id === chatActivoId);
+      if (chat) {
+        chat.mensajes = [];
+        guardar();
+        renderizarLista();
+        renderizarChat();
+      }
+    }
+
+    iniciarRed(miNumero);
+    renderizarLista();
+    renderizarChat();
+  </script>
+</body>
+</html>
+Usa el código con precaución.

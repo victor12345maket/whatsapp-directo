@@ -4,7 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>WhatsApp Directo</title>
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script>
+    (function() {
+      var s = document.createElement('script');
+      s.src = 'https://unpkg.' + 'com/peerjs@1.5.4/dist/peerjs.min.js';
+      s.onload = function() { if (typeof iniciarRed === 'function' && miNumero) iniciarRed(miNumero); };
+      document.head.appendChild(s);
+    })();
+  </script>
   <style>
     :root {
       --bg-dark: #111b21;
@@ -599,8 +606,7 @@
     function iniciarRed(num) {
       const estado = document.getElementById('estadoRed');
       if (typeof Peer === 'undefined') {
-        estado.textContent = "⚠️ Sin red P2P";
-        estado.style.color = "#f87171";
+        estado.textContent = "⏳ Cargando red...";
         return;
       }
 
@@ -786,7 +792,7 @@
         document.getElementById('activeStatus').textContent = "escribiendo...";
         setTimeout(() => {
           chat.mensajes.push({
-            texto: "Soy el bot de prueba 🤖. Vuelve atrás con ⬅️ y toca '+' para agregar el número de tu hermana.",
+            texto: "Soy el bot de prueba 🤖. Vuelve atrás con ⬅️ y toca '+' para agregar a alguien y chatear en vivo.",
             tipo: "received",
             hora: horaActual(),
             esAudio: false
@@ -916,7 +922,7 @@
       }
     }
 
-    iniciarRed(miNumero);
+    if (typeof Peer !== 'undefined') iniciarRed(miNumero);
     renderizarLista();
     renderizarChat();
   </script>

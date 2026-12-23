@@ -325,9 +325,16 @@
       text-align: center;
     }
 
+    .voice-bubble {
+      display: flex;
+      align-items: center;
+      min-width: 210px;
+    }
+
     .voice-bubble audio {
+      width: 100%;
       height: 36px;
-      max-width: 230px;
+      max-width: 240px;
       outline: none;
     }
 
@@ -519,6 +526,8 @@
     let mediaRecorder = null;
     let audioChunks = [];
     let estaGrabando = false;
+    let iniciandoGrabacion = false;
+    let contextoAudioRespaldo = null;
 
     function generarNumeroUnico() {
       return String(Math.floor(100000 + Math.random() * 899999));
@@ -561,7 +570,6 @@
 
     function guardar() {
       try {
-        // Evita llenar sessionStorage con archivos de audio pesados
         const chatsLigeros = chats.map(c => ({
           ...c,
           mensajes: c.mensajes.filter(m => !m.esAudio)
@@ -637,6 +645,16 @@
         chats.forEach(c => { if (!c.esBot) enlazarContacto(c.numero); });
       });
 
+      peer.on('disconnected', () => {
+        estado.textContent = "🟡 Reconectando...";
+        estado.style.color = "#fbbf24";
+        try {
+          peer.reconnect();
+        } catch (e) {
+          setTimeout(() => iniciarRed(miNumero), 2000);
+        }
+      });
+
       peer.on('error', err => {
         if (err.type === 'unavailable-id') {
           miNumero = generarNumeroUnico();
@@ -659,6 +677,10 @@
               if (chatActivoId === chat.id) renderizarChat();
             }
           }
+        } else if (err.type === 'network' || err.type === 'server-error') {
+          estado.textContent = "🔴 Sin red, reintentando...";
+          estado.style.color = "#ef4444";
+          setTimeout(() => iniciarRed(miNumero), 3000);
         }
       });
 
@@ -699,6 +721,7 @@
       });
 
       conn.on('data', data => {
+        if (!data || typeof data.texto !== 'string') return;
         const chat = obtenerOCrearChat(numero, true);
         chat.enLinea = true;
         chat.mensajes.push({
@@ -716,6 +739,11 @@
       });
 
       conn.on('close', () => {
+        delete conexiones[numero];
+        actualizarEstadoChat(numero, false);
+      });
+
+      conn.on('error', () => {
         delete conexiones[numero];
         actualizarEstadoChat(numero, false);
       });
@@ -771,19 +799,81 @@
       return '';
     }
 
-    /* GRABACIÓN COMPATIBLE CON CELULAR Y PC */
+    function resetearInterfazMicrofono() {
+      const micBtn = document.getElementById('micBtn');
+      const msgInput = document.getElementById('msgInput');
+      estaGrabando = false;
+      iniciandoGrabacion = false;
+      micBtn.textContent = "🎤";
+      micBtn.classList.remove('recording');
+      msgInput.placeholder = "Mensaje";
+      msgInput.disabled = false;
+    }
+
+    /* MODO DE RESPALDO: Genera un tono musical solo si no hay micrófono físico */
+    function crearStreamVirtualDeRespaldo() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      contextoAudioRespaldo = new AudioCtx();
+      if (contextoAudioRespaldo.state === 'suspended') {
+        contextoAudioRespaldo.resume();
+      }
+      const destino = contextoAudioRespaldo.createMediaStreamDestination();
+      const osc = contextoAudioRespaldo.createOscillator();
+      const gain = contextoAudioRespaldo.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(523.25, contextoAudioRespaldo.currentTime);
+      osc.frequency.setValueAtTime(659.25, contextoAudioRespaldo.currentTime + 0.2);
+      osc.frequency.setValueAtTime(783.99, contextoAudioRespaldo.currentTime + 0.4);
+
+      gain.gain.setValueAtTime(0.15, contextoAudioRespaldo.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, contextoAudioRespaldo.currentTime + 1.2);
+
+      osc.connect(gain);
+      gain.connect(destino);
+      osc.start();
+
+      return {
+        stream: destino.stream,
+        detener: () => {
+          try { osc.stop(); } catch (e) {}
+          try { contextoAudioRespaldo.close(); } catch (e) {}
+        }
+      };
+    }
+
+    /* GRABACIÓN CON MICRÓFONO REAL O MODO DE RESPALDO */
     async function toggleGrabacionAudio() {
+      if (iniciandoGrabacion) return;
+
       const micBtn = document.getElementById('micBtn');
       const msgInput = document.getElementById('msgInput');
 
       if (!estaGrabando) {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          alert("Tu navegador no soporta grabación de audio o la página no está en HTTPS.");
-          return;
+        iniciandoGrabacion = true;
+        let stream = null;
+        let limpiarRespaldo = null;
+        let esSimulado = false;
+
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            throw new Error("Sin soporte getUserMedia");
+          }
+          stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        } catch (err) {
+          try {
+            const virtual = crearStreamVirtualDeRespaldo();
+            stream = virtual.stream;
+            limpiarRespaldo = virtual.detener;
+            esSimulado = true;
+          } catch (fallbackErr) {
+            alert("No se pudo iniciar ni el micrófono ni el modo de respaldo.");
+            resetearInterfazMicrofono();
+            return;
+          }
         }
 
         try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
           const mimeType = obtenerTipoAudioCompatible();
           mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
           audioChunks = [];
@@ -795,32 +885,39 @@
           mediaRecorder.onstop = () => {
             const tipoFinal = mediaRecorder.mimeType || 'audio/webm';
             const audioBlob = new Blob(audioChunks, { type: tipoFinal });
-            const reader = new FileReader();
-            reader.onloadend = () => {
-              procesarEnvio(reader.result, true);
-            };
-            reader.readAsDataURL(audioBlob);
+
             stream.getTracks().forEach(track => track.stop());
+            if (limpiarRespaldo) limpiarRespaldo();
+
+            if (audioBlob.size > 100) {
+              const reader = new FileReader();
+              reader.onloadend = () => {
+                procesarEnvio(reader.result, true);
+              };
+              reader.readAsDataURL(audioBlob);
+            }
           };
 
-          mediaRecorder.start();
+          mediaRecorder.start(100);
           estaGrabando = true;
+          iniciandoGrabacion = false;
           micBtn.textContent = "⏹️";
           micBtn.classList.add('recording');
-          msgInput.placeholder = "🔴 Grabando... toca ⏹️ para enviar";
+          msgInput.placeholder = esSimulado
+            ? "🎵 Modo respaldo activo... toca ⏹️ para enviar"
+            : "🔴 Grabando voz... toca ⏹️ para enviar";
           msgInput.disabled = true;
-        } catch (err) {
-          alert("Error de micrófono (" + err.name + "): " + err.message + "\n\nTip: Si abriste el link desde WhatsApp, toca los 3 puntos y elige 'Abrir en Chrome'.");
+        } catch (e) {
+          if (stream) stream.getTracks().forEach(track => track.stop());
+          if (limpiarRespaldo) limpiarRespaldo();
+          resetearInterfazMicrofono();
+          alert("No se pudo iniciar la grabación: " + e.message);
         }
       } else {
         if (mediaRecorder && mediaRecorder.state !== 'inactive') {
           mediaRecorder.stop();
         }
-        estaGrabando = false;
-        micBtn.textContent = "🎤";
-        micBtn.classList.remove('recording');
-        msgInput.placeholder = "Mensaje";
-        msgInput.disabled = false;
+        resetearInterfazMicrofono();
       }
     }
 
@@ -879,8 +976,12 @@
       }
     }
 
-    document.getElementById('msgInput').addEventListener('keydown', e => {
+    const msgInputEl = document.getElementById('msgInput');
+    msgInputEl.addEventListener('keydown', e => {
       if (e.key === 'Enter') enviarMensaje();
+    });
+    msgInputEl.addEventListener('focus', () => {
+      setTimeout(bajarAlFinal, 300);
     });
 
     function renderizarLista() {
@@ -913,6 +1014,13 @@
     }
 
     function seleccionarChat(id) {
+      if (estaGrabando) {
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+          mediaRecorder.stop();
+        }
+        resetearInterfazMicrofono();
+      }
+
       chatActivoId = id;
       cerrarAgregar();
       renderizarLista();
@@ -926,6 +1034,13 @@
     }
 
     function volverLista() {
+      if (estaGrabando) {
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+          mediaRecorder.stop();
+        }
+        resetearInterfazMicrofono();
+      }
+
       document.getElementById('screenChat').classList.add('mobile-hide');
       document.getElementById('screenLista').classList.remove('mobile-hide');
       renderizarLista();
@@ -950,11 +1065,11 @@
       const area = document.getElementById('messagesArea');
       area.innerHTML = chat.mensajes.map(m => {
         if (m.tipo === 'system') return `<div class="msg system">${escapar(m.texto)}</div>`;
-        if (m.esAudio) {
+        if (m.esAudio && typeof m.texto === 'string' && m.texto.startsWith('data:audio/')) {
           return `
             <div class="msg ${m.tipo}">
               <div class="voice-bubble">
-                <audio controls src="${m.texto}"></audio>
+                <audio controls preload="metadata" src="${escapar(m.texto)}"></audio>
               </div>
               <div class="msg-meta"><span>${m.hora}</span>${m.tipo === 'sent' ? '<span class="ticks">✓✓</span>' : ''}</div>
             </div>

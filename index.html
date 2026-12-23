@@ -993,7 +993,7 @@
       <div class="story-tap-right" onclick="siguienteEstadoVisor()"></div>
     </div>
   </div>
-    <script>
+  <script>
     const PREFIJO = "victor12345maket-wa-";
     let peer = null;
     let conexiones = {};
@@ -1016,6 +1016,107 @@
     // Perfiles temporales para agregar / editar contactos
     let perfilTempAdd = { emoji: "👤", foto: "" };
     let perfilTempEdit = { emoji: "👤", foto: "" };
+
+    // Control de sonido y notificaciones del sistema
+    let sonidoActivo = true;
+    try {
+      const prefSonido = localStorage.getItem('wa_gh_sonido');
+      if (prefSonido === '0') sonidoActivo = false;
+    } catch (e) {}
+
+    function actualizarBotonSonido() {
+      const btn = document.getElementById('btnSonido');
+      if (!btn) return;
+      const permisoConcedido = ('Notification' in window) && Notification.permission === 'granted';
+      btn.textContent = sonidoActivo ? (permisoConcedido ? "🔔" : "🔔!") : "🔕";
+      btn.title = sonidoActivo
+        ? (permisoConcedido ? "Sonido y notificaciones activos (clic para silenciar)" : "Toca para activar notificaciones en la barra del sistema")
+        : "Notificaciones silenciadas (clic para activar)";
+    }
+
+    function solicitarPermisoNotificaciones() {
+      if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().then(() => {
+          actualizarBotonSonido();
+        }).catch(() => {});
+      }
+    }
+
+    function toggleSonidoNotificacion() {
+      sonidoActivo = !sonidoActivo;
+      try { localStorage.setItem('wa_gh_sonido', sonidoActivo ? '1' : '0'); } catch (e) {}
+      if (sonidoActivo) {
+        solicitarPermisoNotificaciones();
+        reproducirSonidoMensaje();
+      }
+      actualizarBotonSonido();
+    }
+
+    // Desbloquea el audio y pide permiso de notificaciones al primer toque en la pantalla
+    document.addEventListener('click', function primerToque() {
+      solicitarPermisoNotificaciones();
+      document.removeEventListener('click', primerToque);
+    }, { once: true });
+
+    function reproducirSonidoMensaje() {
+      if (!sonidoActivo) return;
+      try {
+        if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+      } catch (e) {}
+
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        if (ctx.state === 'suspended') ctx.resume();
+
+        const osc1 = ctx.createOscillator();
+        const gain1 = ctx.createGain();
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(587.33, ctx.currentTime); // Re5
+        osc1.frequency.setValueAtTime(880.00, ctx.currentTime + 0.11); // La5
+
+        gain1.gain.setValueAtTime(0.18, ctx.currentTime);
+        gain1.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+
+        osc1.connect(gain1);
+        gain1.connect(ctx.destination);
+        osc1.start();
+        osc1.stop(ctx.currentTime + 0.36);
+        setTimeout(() => { try { ctx.close(); } catch (e) {} }, 450);
+      } catch (e) {}
+    }
+
+    function lanzarNotificacionSistema(chat, textoMensaje, esAudio) {
+      if (!sonidoActivo) return;
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+      // Solo muestra notificación en la barra si la app está minimizada, en otra pestaña o en otro chat
+      const appOculta = document.hidden || !document.hasFocus();
+      const enOtroChat = chatActivoId !== chat.id;
+      if (!appOculta && !enOtroChat) return;
+
+      try {
+        const cuerpo = esAudio ? "🎤 Nota de voz recibida" : textoMensaje;
+        const opciones = {
+          body: cuerpo,
+          tag: "wa-msg-" + chat.numero,
+          renotify: true
+        };
+        if (chat.foto && chat.foto.startsWith('data:image/')) {
+          opciones.icon = chat.foto;
+        }
+
+        const notif = new Notification(chat.nombre, opciones);
+
+        // Al tocar la notificación, teletransporta a la web y abre directo el chat de esa persona
+        notif.onclick = function() {
+          try { window.focus(); } catch (e) {}
+          seleccionarChat(chat.id);
+          notif.close();
+        };
+      } catch (e) {}
+    }
 
     function generarNumeroUnico() {
       return String(Math.floor(100000 + Math.random() * 899999));
@@ -1043,7 +1144,7 @@
       esBot: true,
       enLinea: true,
       mensajes: [
-        { texto: "¡Hola! Tu número fijo es " + miNumero + ". Toca '+' para agregar a alguien con su nombre, avatar o foto.", tipo: "received", hora: "10:00", esAudio: false }
+        { texto: "¡Hola! Tu número fijo es " + miNumero + ". Toca 🔔 arriba para activar las notificaciones en tu celular o PC.", tipo: "received", hora: "10:00", esAudio: false }
       ]
     };
 
@@ -1258,7 +1359,6 @@
       chat.avatar = perfilTempEdit.emoji || "👤";
       chat.foto = perfilTempEdit.foto || "";
 
-      // Actualizar también cómo se ve su nombre/foto en tus estados si tiene alguno
       estados.forEach(st => {
         if (st.numero === chat.numero) {
           st.nombre = chat.nombre;
@@ -1417,12 +1517,17 @@
         if (typeof data.texto !== 'string') return;
         const chat = obtenerOCrearChat(numero, true);
         chat.enLinea = true;
+        const esAudio = Boolean(data.esAudio);
         chat.mensajes.push({
           texto: data.texto,
           tipo: "received",
           hora: horaActual(),
-          esAudio: Boolean(data.esAudio)
+          esAudio: esAudio
         });
+
+        reproducirSonidoMensaje();
+        lanzarNotificacionSistema(chat, data.texto, esAudio);
+
         guardar();
         renderizarLista();
         if (chatActivoId === chat.id) {
@@ -1915,13 +2020,15 @@
         setTimeout(() => {
           const respuestaBot = esAudio
             ? "🤖 ¡Recibí tu nota de voz! Dale play arriba para escucharla."
-            : "Soy el bot de prueba 🤖. Puedes editar mi nombre o foto tocando '✏️' arriba sin que me entere.";
+            : "Soy el bot de prueba 🤖. Si minimizas esta ventana y alguien te escribe, te llegará una notificación arriba para teletransportarte aquí.";
           chat.mensajes.push({
             texto: respuestaBot,
             tipo: "received",
             hora: horaActual(),
             esAudio: false
           });
+          reproducirSonidoMensaje();
+          lanzarNotificacionSistema(chat, respuestaBot, false);
           document.getElementById('activeStatus').textContent = "🟢 en línea";
           guardar();
           renderizarLista();
@@ -2063,6 +2170,7 @@
       }
     }
 
+    actualizarBotonSonido();
     if (typeof Peer !== 'undefined') iniciarRed(miNumero);
     renderizarEstados();
     renderizarLista();

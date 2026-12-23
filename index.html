@@ -109,7 +109,7 @@
       text-align: center;
     }
 
-    /* SECCIÓN DE ESTADOS (HISTORIAS) */
+    /* ESTADOS */
     .stories-bar {
       padding: 10px 14px;
       border-bottom: 1px solid var(--border);
@@ -254,6 +254,14 @@
       align-items: center;
       justify-content: center;
       font-size: 1.35rem;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
     .online-dot {
@@ -271,8 +279,8 @@
 
     .chat-info { flex: 1; min-width: 0; }
     .chat-top { display: flex; justify-content: space-between; margin-bottom: 3px; }
-    .chat-top strong { font-size: 0.96rem; }
-    .chat-top small { font-size: 0.72rem; color: var(--muted); }
+    .chat-top strong { font-size: 0.96rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-top small { font-size: 0.72rem; color: var(--muted); flex-shrink: 0; }
 
     .chat-preview {
       font-size: 0.83rem;
@@ -304,6 +312,7 @@
 
     .fab-add:hover { background: #06cf9c; }
 
+    /* PANEL AL TOCAR '+' PARA AGREGAR CONTACTO CON NOMBRE + AVATAR/FOTO */
     .add-drawer {
       position: absolute;
       bottom: 84px;
@@ -313,43 +322,103 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.8);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.85);
       display: none;
       z-index: 20;
+      flex-direction: column;
+      gap: 10px;
     }
 
     .add-drawer-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
       font-size: 0.88rem;
       color: var(--accent);
       font-weight: 600;
     }
 
-    .add-drawer-row { display: flex; gap: 8px; }
+    .profile-setup-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
 
-    .add-drawer-row input {
-      flex: 1;
-      min-width: 0;
+    .avatar-picker-preview {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #111b21;
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .avatar-picker-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .emoji-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 4px 0;
+    }
+
+    .emoji-chip {
+      background: #111b21;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 7px;
+      cursor: pointer;
+      font-size: 1.05rem;
+      flex-shrink: 0;
+    }
+
+    .emoji-chip:hover { border-color: var(--accent); }
+
+    .drawer-input {
+      width: 100%;
       background: #111b21;
       border: 1px solid var(--border);
       padding: 9px 12px;
       border-radius: 10px;
       color: var(--text);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       outline: none;
     }
 
-    .add-drawer-row button {
+    .drawer-input:disabled {
+      opacity: 0.6;
+      color: var(--muted);
+    }
+
+    .btn-primary {
       background: var(--accent);
       color: #0b141a;
       border: none;
-      padding: 0 14px;
+      padding: 10px 14px;
       border-radius: 10px;
       font-weight: 700;
       cursor: pointer;
+      width: 100%;
+    }
+
+    .btn-secondary {
+      background: #111b21;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      text-align: center;
     }
 
     .chat-window {
@@ -369,7 +438,7 @@
     }
 
     .header-user { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .header-user .avatar { width: 40px; height: 40px; font-size: 1.2rem; flex-shrink: 0; }
+    .header-user .avatar { width: 40px; height: 40px; font-size: 1.2rem; }
     .header-user strong { font-size: 0.98rem; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .header-user small { display: block; color: var(--accent); font-size: 0.76rem; }
     .header-user small.offline-text { color: var(--muted); }
@@ -396,7 +465,6 @@
 
     .icon-btn:hover { background: #2a3942; color: var(--text); }
 
-    /* ÁREA DE MENSAJES CON SCROLL GARANTIZADO EN CUALQUIER ZOOM */
     .messages-area {
       flex: 1;
       min-height: 0;
@@ -434,7 +502,6 @@
       text-align: center;
     }
 
-    /* NOTAS DE VOZ INTEGRADAS AL COLOR DEL CHAT */
     .voice-bubble {
       display: flex;
       align-items: center;
@@ -481,7 +548,6 @@
 
     .ticks { color: #53bdeb; font-weight: bold; }
 
-    /* BOTÓN OSCURO PARA BAJAR AL FINAL DEL CHAT (ESTILO WHATSAPP) */
     .scroll-down-btn {
       position: absolute;
       bottom: 74px;
@@ -498,20 +564,10 @@
       justify-content: center;
       z-index: 12;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
-      transition: transform 0.15s ease, background 0.15s ease;
     }
 
-    .scroll-down-btn:hover {
-      background: #2a3942;
-      color: var(--text);
-      transform: translateY(1px);
-    }
-
-    .scroll-down-btn svg {
-      width: 22px;
-      height: 22px;
-      fill: currentColor;
-    }
+    .scroll-down-btn:hover { background: #2a3942; color: var(--text); }
+    .scroll-down-btn svg { width: 22px; height: 22px; fill: currentColor; }
 
     .input-area {
       background: var(--panel-bg);
@@ -551,7 +607,6 @@
       cursor: pointer;
       padding: 4px 8px;
       border-radius: 50%;
-      transition: all 0.2s;
     }
 
     .mic-btn.recording {
@@ -582,7 +637,7 @@
       flex-shrink: 0;
     }
 
-    /* MODALES DE ESTADOS Y GESTIÓN */
+    /* MODALES */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -604,7 +659,8 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      max-height: 88dvh;
+      max-height: 90dvh;
+      overflow-y: auto;
     }
 
     .my-stories-list {
@@ -612,8 +668,7 @@
       flex-direction: column;
       gap: 8px;
       overflow-y: auto;
-      max-height: 360px;
-      padding-right: 4px;
+      max-height: 320px;
     }
 
     .my-story-row {
@@ -639,18 +694,13 @@
       overflow: hidden;
       flex-shrink: 0;
       text-align: center;
-      padding: 2px;
     }
 
-    .my-story-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .my-story-thumb img { width: 100%; height: 100%; object-fit: cover; }
 
     .story-preview-card {
       width: 100%;
-      height: 230px;
+      height: 210px;
       border-radius: 12px;
       background: #005c4b;
       display: flex;
@@ -658,7 +708,7 @@
       justify-content: center;
       text-align: center;
       padding: 16px;
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 600;
       color: #fff;
       overflow: hidden;
@@ -680,11 +730,7 @@
       word-break: break-word;
     }
 
-    .color-dots {
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-    }
+    .color-dots { display: flex; gap: 8px; justify-content: center; }
 
     .color-dot {
       width: 26px;
@@ -707,25 +753,9 @@
       border: 1px solid var(--border);
     }
 
-    .story-progress-container {
-      display: flex;
-      gap: 4px;
-      margin: 10px 12px 0;
-    }
-
-    .story-progress-segment {
-      flex: 1;
-      height: 3px;
-      background: rgba(255, 255, 255, 0.25);
-      border-radius: 3px;
-      overflow: hidden;
-    }
-
-    .story-progress-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--accent);
-    }
+    .story-progress-container { display: flex; gap: 4px; margin: 10px 12px 0; }
+    .story-progress-segment { flex: 1; height: 3px; background: rgba(255,255,255,0.25); border-radius: 3px; overflow: hidden; }
+    .story-progress-fill { height: 100%; width: 0%; background: var(--accent); }
 
     .story-viewer-header {
       padding: 10px 14px;
@@ -748,32 +778,13 @@
       user-select: none;
     }
 
-    .story-viewer-content img {
-      max-width: 100%;
-      max-height: 100%;
-      border-radius: 10px;
-      object-fit: contain;
-    }
-
-    .story-tap-left, .story-tap-right {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 35%;
-      z-index: 4;
-      cursor: pointer;
-    }
+    .story-viewer-content img { max-width: 100%; max-height: 100%; border-radius: 10px; object-fit: contain; }
+    .story-tap-left, .story-tap-right { position: absolute; top: 0; bottom: 0; width: 35%; z-index: 4; cursor: pointer; }
     .story-tap-left { left: 0; }
     .story-tap-right { right: 0; }
 
     @media (max-width: 768px) {
-      .app-container {
-        max-width: 100%;
-        height: 100dvh;
-        border-radius: 0;
-        border: none;
-        grid-template-columns: 1fr;
-      }
+      .app-container { max-width: 100%; height: 100dvh; border-radius: 0; border: none; grid-template-columns: 1fr; }
       .sidebar { border-right: none; }
       .back-btn { display: inline-block; }
       .msg { max-width: 82%; }
@@ -790,7 +801,7 @@
       <div class="sidebar-header">
         <h1>WhatsApp</h1>
         <div style="display:flex; align-items:center; gap:4px;">
-          <button class="icon-btn" onclick="abrirGestorEstados()" title="Ver y gestionar mis estados">⚙️ Mis estados</button>
+          <button class="icon-btn" onclick="abrirGestorEstados()" title="Mis estados">⚙️ Estados</button>
           <span id="estadoRed" style="font-size:0.78rem; color:#fbbf24;">Conectando...</span>
         </div>
       </div>
@@ -804,7 +815,6 @@
         </div>
       </div>
 
-      <!-- Barra horizontal de Estados -->
       <div class="stories-bar" id="storiesBar"></div>
 
       <div class="search-box">
@@ -813,15 +823,37 @@
 
       <div class="chat-list" id="chatList"></div>
 
+      <!-- Panel al tocar '+' para agregar contacto con Nombre + Avatar/Foto (Solo lo configuras tú) -->
       <div class="add-drawer" id="addDrawer">
         <div class="add-drawer-header">
-          <span>Nuevo chat por número</span>
+          <span>Nuevo contacto</span>
           <button class="icon-btn" onclick="cerrarAgregar()" style="padding:2px 6px;">✕</button>
         </div>
-        <div class="add-drawer-row">
-          <input type="tel" id="nuevoNumeroInput" placeholder="Ej: 482910">
-          <button onclick="conectarDirecto()">Ir ➤</button>
+
+        <div class="profile-setup-row">
+          <div class="avatar-picker-preview" id="addAvatarPreview">👤</div>
+          <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:6px;">
+            <input type="tel" id="nuevoNumeroInput" class="drawer-input" placeholder="Número (Ej: 482910)">
+            <input type="text" id="nuevoNombreInput" class="drawer-input" placeholder="Nombre o apodo">
+          </div>
         </div>
+
+        <div style="display:flex; align-items:center; gap:6px;">
+          <label class="btn-secondary" style="flex-shrink:0;">
+            📷 Foto
+            <input type="file" id="addFotoInput" accept="image/*" style="display:none;" onchange="seleccionarFotoPerfil('add', event)">
+          </label>
+          <div class="emoji-strip">
+            <button type="button" class="emoji-chip" onclick="seleccionarEmojiPerfil('add', '😎')">😎</button>
+            <button type="button" class="emoji-chip" onclick="seleccionarEmojiPerfil('add', '👩')">👩</button>
+            <button type="button" class="emoji-chip" onclick="seleccionarEmojiPerfil('add', '👨')">👨</button>
+            <button type="button" class="emoji-chip" onclick="seleccionarEmojiPerfil('add', '🦊')">🦊</button>
+            <button type="button" class="emoji-chip" onclick="seleccionarEmojiPerfil('add', '👾')">👾</button>
+            <button type="button" class="emoji-chip" onclick="seleccionarEmojiPerfil('add', '🎄')">🎄</button>
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="conectarDirecto()">Agregar contacto ➤</button>
       </div>
 
       <button class="fab-add" onclick="toggleAgregar()" title="Nuevo chat">+</button>
@@ -838,12 +870,14 @@
             <small id="activeStatus">en línea</small>
           </div>
         </div>
-        <button class="icon-btn" onclick="vaciarChatActual()" title="Vaciar chat">🗑️</button>
+        <div style="display:flex; align-items:center; gap:2px;">
+          <button class="icon-btn" id="btnEditarContacto" onclick="abrirEditarContacto()" title="Personalizar contacto (Privado)">✏️</button>
+          <button class="icon-btn" onclick="vaciarChatActual()" title="Vaciar chat">🗑️</button>
+        </div>
       </div>
 
       <div class="messages-area" id="messagesArea" onscroll="verificarScroll()"></div>
 
-      <!-- Botón oscuro flotante para bajar al final -->
       <button class="scroll-down-btn" id="scrollDownBtn" onclick="bajarAlFinal()" title="Bajar al último mensaje">
         <svg viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
       </button>
@@ -858,35 +892,67 @@
     </main>
   </div>
 
-  <!-- Modal para Gestionar Mis Estados -->
+  <!-- MODAL 1: Personalización Silenciosa de Contacto (El otro usuario NO se entera) -->
+  <div class="modal-overlay" id="modalEditarContacto">
+    <div class="story-creator-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="color:var(--accent);">Personalizar contacto (Privado)</strong>
+        <button class="icon-btn" onclick="cerrarEditarContacto()">✕</button>
+      </div>
+      <small style="color:var(--muted); font-size:0.78rem;">Solo tú verás estos cambios. El otro usuario no recibirá ningún aviso.</small>
+
+      <div class="profile-setup-row">
+        <div class="avatar-picker-preview" id="editAvatarPreview">👤</div>
+        <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:6px;">
+          <input type="text" id="editNumeroReadonly" class="drawer-input" disabled title="El número no se puede cambiar">
+          <input type="text" id="editNombreInput" class="drawer-input" placeholder="Nuevo nombre o apodo">
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:6px;">
+        <label class="btn-secondary" style="flex-shrink:0;">
+          📷 Cambiar Foto
+          <input type="file" id="editFotoInput" accept="image/*" style="display:none;" onchange="seleccionarFotoPerfil('edit', event)">
+        </label>
+        <div class="emoji-strip">
+          <button type="button" class="emoji-chip" onclick="seleccionarEmojiPerfil('edit', '😎')">😎</button>
+          <button type="button" class="emoji-chip" onclick="seleccionarEmojiPerfil('edit', '❤️')">❤️</button>
+          <button type="button" class="emoji-chip" onclick="seleccionarEmojiPerfil('edit', '🔥')">🔥</button>
+          <button type="button" class="emoji-chip" onclick="seleccionarEmojiPerfil('edit', '👑')">👑</button>
+          <button type="button" class="emoji-chip" onclick="seleccionarEmojiPerfil('edit', '🤖')">🤖</button>
+          <button type="button" class="emoji-chip" onclick="seleccionarEmojiPerfil('edit', '🎅')">🎅</button>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="guardarEdicionContacto()">Guardar cambios ✓</button>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Gestionar Mis Estados -->
   <div class="modal-overlay" id="modalGestorEstados">
     <div class="story-creator-box">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <strong style="color:var(--accent);">Mis Estados Publicados</strong>
         <button class="icon-btn" onclick="cerrarGestorEstados()">✕</button>
       </div>
-
       <div class="my-stories-list" id="myStoriesList"></div>
-
-      <div style="display:flex; gap:8px; justify-content:space-between; margin-top:4px;">
+      <div style="display:flex; gap:8px; justify-content:space-between;">
         <button onclick="verEstadosDeUsuario(miNumero); cerrarGestorEstados();" id="btnVerTodosMios" style="background:#2a3942; color:var(--text); border:none; padding:9px 12px; border-radius:10px; font-size:0.85rem; cursor:pointer;">👁️ Ver todos</button>
-        <button onclick="cerrarGestorEstados(); abrirCreadorEstado();" style="background:var(--accent); color:#0b141a; border:none; padding:9px 16px; border-radius:10px; font-weight:700; cursor:pointer; flex:1;">+ Subir nuevo estado</button>
+        <button onclick="cerrarGestorEstados(); abrirCreadorEstado();" class="btn-primary" style="flex:1;">+ Subir nuevo estado</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal para Crear Estado -->
+  <!-- MODAL 3: Crear Estado -->
   <div class="modal-overlay" id="modalCrearEstado">
     <div class="story-creator-box">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <strong style="color:var(--accent);">Subir nuevo estado</strong>
         <button class="icon-btn" onclick="cerrarCreadorEstado()">✕</button>
       </div>
-
       <div class="story-preview-card" id="storyPreviewCard">
         <span id="storyPreviewText">Escribe algo o sube una foto...</span>
       </div>
-
       <div class="color-dots">
         <div class="color-dot" style="background:#005c4b;" onclick="cambiarColorEstado('#005c4b')"></div>
         <div class="color-dot" style="background:#1e3a8a;" onclick="cambiarColorEstado('#1e3a8a')"></div>
@@ -894,33 +960,31 @@
         <div class="color-dot" style="background:#be123c;" onclick="cambiarColorEstado('#be123c')"></div>
         <div class="color-dot" style="background:#b45309;" onclick="cambiarColorEstado('#b45309')"></div>
       </div>
-
-      <input type="text" id="storyTextInput" placeholder="Texto de tu estado..." maxlength="120" oninput="actualizarVistaPreviaEstado()" style="background:#111b21; border:1px solid var(--border); padding:10px; border-radius:10px; color:var(--text); outline:none;">
-
+      <input type="text" id="storyTextInput" class="drawer-input" placeholder="Texto de tu estado..." maxlength="120" oninput="actualizarVistaPreviaEstado()">
       <div style="display:flex; gap:8px; justify-content:space-between;">
-        <label style="background:#2a3942; padding:9px 12px; border-radius:10px; cursor:pointer; font-size:0.85rem; flex:1; text-align:center;">
+        <label class="btn-secondary" style="flex:1; padding:10px;">
           📷 Elegir Foto
           <input type="file" id="storyFileInput" accept="image/*" style="display:none;" onchange="cargarFotoEstado(event)">
         </label>
-        <button onclick="publicarEstado()" style="background:var(--accent); color:#0b141a; border:none; padding:9px 18px; border-radius:10px; font-weight:700; cursor:pointer;">Publicar ➤</button>
+        <button onclick="publicarEstado()" class="btn-primary" style="width:auto; padding:10px 18px;">Publicar ➤</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal para Ver Estados en Secuencia -->
+  <!-- MODAL 4: Visor de Estados -->
   <div class="modal-overlay" id="modalVerEstado">
     <div class="story-viewer-box">
       <div class="story-progress-container" id="storyProgressContainer"></div>
       <div class="story-viewer-header">
         <div style="display:flex; align-items:center; gap:8px;">
-          <span id="viewerAvatar" style="font-size:1.3rem;">👤</span>
+          <div class="avatar" id="viewerAvatar" style="width:34px; height:34px; font-size:1.1rem;">👤</div>
           <div>
             <strong id="viewerName" style="font-size:0.9rem; display:block;">Usuario</strong>
             <small id="viewerTime" style="font-size:0.72rem; color:var(--muted);">10:00</small>
           </div>
         </div>
         <div style="display:flex; align-items:center; gap:4px;">
-          <button class="icon-btn" id="viewerDeleteBtn" onclick="borrarEstadoActualEnVisor()" title="Borrar este estado" style="display:none;">🗑️</button>
+          <button class="icon-btn" id="viewerDeleteBtn" onclick="borrarEstadoActualEnVisor()" title="Borrar" style="display:none;">🗑️</button>
           <button class="icon-btn" onclick="cerrarVisorEstado()">✕</button>
         </div>
       </div>
@@ -929,7 +993,7 @@
       <div class="story-tap-right" onclick="siguienteEstadoVisor()"></div>
     </div>
   </div>
-<script>
+    <script>
     const PREFIJO = "victor12345maket-wa-";
     let peer = null;
     let conexiones = {};
@@ -942,11 +1006,16 @@
     let iniciandoGrabacion = false;
     let contextoAudioRespaldo = null;
 
+    // Estados y Visor
     let colorEstadoActual = "#005c4b";
     let imagenEstadoBase64 = "";
     let timerEstado = null;
     let listaVisorActual = [];
     let indiceVisorActual = 0;
+
+    // Perfiles temporales para agregar / editar contactos
+    let perfilTempAdd = { emoji: "👤", foto: "" };
+    let perfilTempEdit = { emoji: "👤", foto: "" };
 
     function generarNumeroUnico() {
       return String(Math.floor(100000 + Math.random() * 899999));
@@ -970,10 +1039,11 @@
       numero: "bot",
       nombre: "Bot de Prueba",
       avatar: "🤖",
+      foto: "",
       esBot: true,
       enLinea: true,
       mensajes: [
-        { texto: "¡Hola! Tu número fijo es " + miNumero + ". Toca '+' para agregar el número de alguien y hablar en vivo.", tipo: "received", hora: "10:00", esAudio: false }
+        { texto: "¡Hola! Tu número fijo es " + miNumero + ". Toca '+' para agregar a alguien con su nombre, avatar o foto.", tipo: "received", hora: "10:00", esAudio: false }
       ]
     };
 
@@ -990,7 +1060,8 @@
       numero: "bot",
       nombre: "Bot de Prueba",
       avatar: "🤖",
-      texto: "¡Bienvenido a WhatsApp Directo! 🎉 Toca '+' en tu círculo o '⚙️ Mis estados' para subir y gestionar tus historias.",
+      foto: "",
+      texto: "¡Bienvenido a WhatsApp Directo! 🎉 Toca '+' en tu círculo o '⚙️ Estados' para subir y gestionar tus historias.",
       imagen: "",
       color: "#005c4b",
       hora: "Hoy",
@@ -1042,6 +1113,13 @@
       return div.innerHTML;
     }
 
+    function renderizarAvatarHTML(chatObj) {
+      if (chatObj && chatObj.foto && chatObj.foto.startsWith('data:image/')) {
+        return `<img src="${escapar(chatObj.foto)}">`;
+      }
+      return escapar((chatObj && chatObj.avatar) ? chatObj.avatar : "👤");
+    }
+
     function copiarMiNumero() {
       try { navigator.clipboard.writeText(miNumero); } catch (e) {}
       const estado = document.getElementById('estadoRed');
@@ -1050,11 +1128,70 @@
       setTimeout(() => { estado.textContent = previo; }, 1500);
     }
 
+    /* GESTIÓN DE AVATAR / FOTO AL AGREGAR O EDITAR CONTACTO */
+    function actualizarPreviewPerfil(modo) {
+      const previewEl = document.getElementById(modo === 'add' ? 'addAvatarPreview' : 'editAvatarPreview');
+      const datos = modo === 'add' ? perfilTempAdd : perfilTempEdit;
+      if (datos.foto) {
+        previewEl.innerHTML = `<img src="${escapar(datos.foto)}">`;
+      } else {
+        previewEl.textContent = datos.emoji || "👤";
+      }
+    }
+
+    function seleccionarEmojiPerfil(modo, emoji) {
+      if (modo === 'add') {
+        perfilTempAdd = { emoji, foto: "" };
+        document.getElementById('addFotoInput').value = "";
+      } else {
+        perfilTempEdit = { emoji, foto: "" };
+        document.getElementById('editFotoInput').value = "";
+      }
+      actualizarPreviewPerfil(modo);
+    }
+
+    function seleccionarFotoPerfil(modo, event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxSize = 200;
+          const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const fotoComprimida = canvas.toDataURL('image/jpeg', 0.78);
+
+          if (modo === 'add') {
+            perfilTempAdd.foto = fotoComprimida;
+          } else {
+            perfilTempEdit.foto = fotoComprimida;
+          }
+          actualizarPreviewPerfil(modo);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
     function toggleAgregar() {
       const drawer = document.getElementById('addDrawer');
-      const estaAbierto = drawer.style.display === 'block';
-      drawer.style.display = estaAbierto ? 'none' : 'block';
-      if (!estaAbierto) document.getElementById('nuevoNumeroInput').focus();
+      const estaAbierto = drawer.style.display === 'flex';
+      if (estaAbierto) {
+        cerrarAgregar();
+      } else {
+        perfilTempAdd = { emoji: "👤", foto: "" };
+        document.getElementById('nuevoNumeroInput').value = "";
+        document.getElementById('nuevoNombreInput').value = "";
+        document.getElementById('addFotoInput').value = "";
+        actualizarPreviewPerfil('add');
+        drawer.style.display = 'flex';
+        document.getElementById('nuevoNumeroInput').focus();
+      }
     }
 
     function cerrarAgregar() {
@@ -1062,21 +1199,80 @@
     }
 
     function conectarDirecto() {
-      const input = document.getElementById('nuevoNumeroInput');
-      const numero = input.value.replace(/\D/g, '');
+      const inputNum = document.getElementById('nuevoNumeroInput');
+      const inputNom = document.getElementById('nuevoNombreInput');
+      const numero = inputNum.value.replace(/\D/g, '');
+      const nombrePersonalizado = inputNom.value.trim();
+
       if (!numero || numero === miNumero) return;
 
-      input.value = '';
-      cerrarAgregar();
       const chat = obtenerOCrearChat(numero, false);
+      chat.nombre = nombrePersonalizado || ("Usuario " + numero);
+      chat.avatar = perfilTempAdd.emoji || "👤";
+      chat.foto = perfilTempAdd.foto || "";
+
+      guardar();
+      cerrarAgregar();
+      renderizarLista();
       seleccionarChat(chat.id);
       enlazarContacto(numero);
     }
 
     document.getElementById('nuevoNumeroInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('nuevoNombreInput').focus();
+      if (e.key === 'Escape') cerrarAgregar();
+    });
+
+    document.getElementById('nuevoNombreInput').addEventListener('keydown', e => {
       if (e.key === 'Enter') conectarDirecto();
       if (e.key === 'Escape') cerrarAgregar();
     });
+
+    /* PERSONALIZACIÓN PRIVADA (EL OTRO NO SE ENTERA) */
+    function abrirEditarContacto() {
+      const chat = chats.find(c => c.id === chatActivoId);
+      if (!chat) return;
+
+      document.getElementById('editNumeroReadonly').value = "Número: " + chat.numero + " (No editable)";
+      document.getElementById('editNombreInput').value = chat.nombre;
+      document.getElementById('editFotoInput').value = "";
+
+      perfilTempEdit = {
+        emoji: chat.avatar || "👤",
+        foto: chat.foto || ""
+      };
+      actualizarPreviewPerfil('edit');
+      document.getElementById('modalEditarContacto').style.display = 'flex';
+    }
+
+    function cerrarEditarContacto() {
+      document.getElementById('modalEditarContacto').style.display = 'none';
+    }
+
+    function guardarEdicionContacto() {
+      const chat = chats.find(c => c.id === chatActivoId);
+      if (!chat) return;
+
+      const nuevoNombre = document.getElementById('editNombreInput').value.trim();
+      if (nuevoNombre) chat.nombre = nuevoNombre;
+      chat.avatar = perfilTempEdit.emoji || "👤";
+      chat.foto = perfilTempEdit.foto || "";
+
+      // Actualizar también cómo se ve su nombre/foto en tus estados si tiene alguno
+      estados.forEach(st => {
+        if (st.numero === chat.numero) {
+          st.nombre = chat.nombre;
+          st.avatar = chat.avatar;
+          st.foto = chat.foto;
+        }
+      });
+
+      guardar();
+      renderizarEstados();
+      renderizarLista();
+      renderizarChat();
+      cerrarEditarContacto();
+    }
 
     window.addEventListener('beforeunload', () => {
       if (peer) {
@@ -1157,6 +1353,7 @@
           numero: numero,
           nombre: "Usuario " + numero,
           avatar: "👤",
+          foto: "",
           esBot: false,
           enLinea: estaEnLinea,
           mensajes: []
@@ -1205,6 +1402,7 @@
               numero: numero,
               nombre: chatContacto.nombre,
               avatar: chatContacto.avatar,
+              foto: chatContacto.foto || "",
               texto: st.texto || "",
               imagen: st.imagen || "",
               color: st.color || "#005c4b",
@@ -1300,7 +1498,7 @@
 
     window.addEventListener('resize', verificarScroll);
 
-    /* FUNCIONES DE ESTADOS Y GESTIÓN */
+    /* ESTADOS Y GESTIÓN */
     function renderizarEstados() {
       const bar = document.getElementById('storiesBar');
       const misEstados = estados.filter(e => e.numero === miNumero);
@@ -1330,13 +1528,15 @@
         const grupo = mapaOtros[num];
         const primero = grupo[0];
         const todosVistos = grupo.every(e => e.visto);
+        const avatarHtml = primero.imagen
+          ? `<img src="${escapar(primero.imagen)}">`
+          : (primero.foto ? `<img src="${escapar(primero.foto)}">` : escapar(primero.avatar));
+
         html += `
           <div class="story-item" onclick="verEstadosDeUsuario('${escapar(num)}')">
             <div class="story-ring ${todosVistos ? 'seen' : ''}">
               ${grupo.length > 1 ? `<span class="story-count-badge">${grupo.length}</span>` : ''}
-              <div class="story-avatar">
-                ${primero.imagen ? `<img src="${escapar(primero.imagen)}">` : primero.avatar}
-              </div>
+              <div class="story-avatar">${avatarHtml}</div>
             </div>
             <span class="story-name">${escapar(primero.nombre)}</span>
           </div>
@@ -1446,6 +1646,7 @@
         numero: miNumero,
         nombre: "Mi estado",
         avatar: "😎",
+        foto: "",
         texto: texto,
         imagen: imagenEstadoBase64,
         color: colorEstadoActual,
@@ -1481,7 +1682,7 @@
       if (st.numero === miNumero) guardarMisEstados();
       renderizarEstados();
 
-      document.getElementById('viewerAvatar').textContent = st.avatar;
+      document.getElementById('viewerAvatar').innerHTML = renderizarAvatarHTML(st);
       document.getElementById('viewerName').textContent = st.nombre;
       document.getElementById('viewerTime').textContent = st.hora;
 
@@ -1714,7 +1915,7 @@
         setTimeout(() => {
           const respuestaBot = esAudio
             ? "🤖 ¡Recibí tu nota de voz! Dale play arriba para escucharla."
-            : "Soy el bot de prueba 🤖. Toca '+' en la lista de chats para agregar a alguien y chatear en vivo.";
+            : "Soy el bot de prueba 🤖. Puedes editar mi nombre o foto tocando '✏️' arriba sin que me entere.";
           chat.mensajes.push({
             texto: respuestaBot,
             tipo: "received",
@@ -1762,7 +1963,7 @@
           return `
             <div class="chat-item ${activo}" onclick="seleccionarChat('${c.id}')">
               <div class="avatar-wrap">
-                <div class="avatar">${c.avatar}</div>
+                <div class="avatar">${renderizarAvatarHTML(c)}</div>
                 <span class="online-dot ${c.enLinea ? '' : 'offline'}"></span>
               </div>
               <div class="chat-info">
@@ -1814,7 +2015,7 @@
       const chat = chats.find(c => c.id === chatActivoId);
       if (!chat) return;
 
-      document.getElementById('activeAvatar').textContent = chat.avatar;
+      document.getElementById('activeAvatar').innerHTML = renderizarAvatarHTML(chat);
       document.getElementById('activeName').textContent = chat.nombre;
 
       const statusEl = document.getElementById('activeStatus');
@@ -1869,4 +2070,3 @@
   </script>
 </body>
 </html>
- 

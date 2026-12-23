@@ -334,24 +334,10 @@
       text-align: center;
     }
 
-    .voice-bubble {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .play-voice-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      border: none;
-      background: var(--accent);
-      color: #0b141a;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+    .voice-bubble audio {
+      height: 36px;
+      max-width: 230px;
+      outline: none;
     }
 
     .msg-meta {
@@ -420,7 +406,21 @@
       border: none;
       font-size: 1.15rem;
       cursor: pointer;
-      padding: 4px;
+      padding: 4px 8px;
+      border-radius: 50%;
+      transition: all 0.2s;
+    }
+
+    .mic-btn.recording {
+      background: #ef4444;
+      color: white;
+      animation: pulseRec 1s infinite;
+    }
+
+    @keyframes pulseRec {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+      100% { transform: scale(1); }
     }
 
     .send-btn {
@@ -516,7 +516,7 @@
       <div class="input-area">
         <div class="input-pill">
           <input type="text" id="msgInput" placeholder="Mensaje">
-          <button class="mic-btn" onclick="enviarNotaVoz()" title="Nota de voz">🎤</button>
+          <button class="mic-btn" id="micBtn" onclick="toggleGrabacionAudio()" title="Grabar nota de voz">🎤</button>
         </div>
         <button class="send-btn" onclick="enviarMensaje()">➤</button>
       </div>
@@ -528,6 +528,11 @@
     let peer = null;
     let conexiones = {};
     let colaPendiente = {};
+
+    // Variables para grabación real de micrófono
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let estaGrabando = false;
 
     function generarNumeroUnico() {
       return String(Math.floor(100000 + Math.random() * 899999));
@@ -767,20 +772,51 @@
       area.scrollTo({ top: area.scrollHeight, behavior: 'smooth' });
     }
 
-    function reproducirVoz(texto) {
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        const voz = new SpeechSynthesisUtterance(texto);
-        voz.lang = 'es-ES';
-        window.speechSynthesis.speak(voz);
-      }
-    }
+    /* GRABACIÓN REAL DE MICRÓFONO (CONECTADO O NO) */
+    async function toggleGrabacionAudio() {
+      const micBtn = document.getElementById('micBtn');
+      const msgInput = document.getElementById('msgInput');
 
-    function enviarNotaVoz() {
-      const input = document.getElementById('msgInput');
-      const texto = input.value.trim() || "Nota de voz";
-      input.value = '';
-      procesarEnvio(texto, true);
+      if (!estaGrabando) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          mediaRecorder = new MediaRecorder(stream);
+          audioChunks = [];
+
+          mediaRecorder.ondataavailable = e => {
+            if (e.data.size > 0) audioChunks.push(e.data);
+          };
+
+          mediaRecorder.onstop = () => {
+            const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              const base64Audio = reader.result;
+              procesarEnvio(base64Audio, true);
+            };
+            reader.readAsDataURL(audioBlob);
+            stream.getTracks().forEach(track => track.stop());
+          };
+
+          mediaRecorder.start();
+          estaGrabando = true;
+          micBtn.textContent = "⏹️";
+          micBtn.classList.add('recording');
+          msgInput.placeholder = "🔴 Grabando audio... toca ⏹️ para enviar";
+          msgInput.disabled = true;
+        } catch (err) {
+          alert("No se pudo abrir el micrófono. Asegúrate de dar permiso y abrir la página desde GitHub Pages (HTTPS).");
+        }
+      } else {
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+          mediaRecorder.stop();
+        }
+        estaGrabando = false;
+        micBtn.textContent = "🎤";
+        micBtn.classList.remove('recording');
+        msgInput.placeholder = "Mensaje";
+        msgInput.disabled = false;
+      }
     }
 
     function enviarMensaje() {
@@ -810,8 +846,11 @@
       if (chat.esBot) {
         document.getElementById('activeStatus').textContent = "escribiendo...";
         setTimeout(() => {
+          const respuestaBot = esAudio
+            ? "🤖 ¡Recibí tu nota de voz! Puedes reproducirla ahí arriba."
+            : "Soy el bot de prueba 🤖. Toca '+' en la lista de chats para agregar a alguien y chatear en vivo.";
           chat.mensajes.push({
-            texto: "Soy el bot de prueba 🤖. Toca '+' en la lista de chats para agregar a alguien y chatear en vivo.",
+            texto: respuestaBot,
             tipo: "received",
             hora: horaActual(),
             esAudio: false
@@ -907,12 +946,10 @@
       area.innerHTML = chat.mensajes.map(m => {
         if (m.tipo === 'system') return `<div class="msg system">${escapar(m.texto)}</div>`;
         if (m.esAudio) {
-          const limpio = m.texto.replace(/'/g, "\\'").replace(/"/g, '&quot;');
           return `
             <div class="msg ${m.tipo}">
               <div class="voice-bubble">
-                <button class="play-voice-btn" onclick="reproducirVoz('${limpio}')">▶️</button>
-                <span>🎤 "${escapar(m.texto)}"</span>
+                <audio controls src="${m.texto}"></audio>
               </div>
               <div class="msg-meta"><span>${m.hora}</span>${m.tipo === 'sent' ? '<span class="ticks">✓✓</span>' : ''}</div>
             </div>

@@ -312,7 +312,7 @@
 
     .fab-add:hover { background: #06cf9c; }
 
-    /* PANEL AL TOCAR '+' PARA AGREGAR CONTACTO CON NOMBRE + AVATAR/FOTO */
+    /* PANEL AL TOCAR '+' */
     .add-drawer {
       position: absolute;
       bottom: 84px;
@@ -464,6 +464,24 @@
     }
 
     .icon-btn:hover { background: #2a3942; color: var(--text); }
+
+    .notif-pill-btn {
+      background: #182229;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.76rem;
+      padding: 4px 8px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .notif-pill-btn.active {
+      border-color: var(--accent);
+      color: #34d399;
+    }
 
     .messages-area {
       flex: 1;
@@ -800,8 +818,9 @@
     <aside class="screen sidebar" id="screenLista">
       <div class="sidebar-header">
         <h1>WhatsApp</h1>
-        <div style="display:flex; align-items:center; gap:4px;">
-          <button class="icon-btn" onclick="abrirGestorEstados()" title="Mis estados">⚙️ Estados</button>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button class="notif-pill-btn" id="btnNotifReal" onclick="gestionarNotificacionesReales()" title="Activar o desactivar notificaciones del sistema">🔔 Activar</button>
+          <button class="icon-btn" onclick="abrirGestorEstados()" title="Mis estados">⚙️</button>
           <span id="estadoRed" style="font-size:0.78rem; color:#fbbf24;">Conectando...</span>
         </div>
       </div>
@@ -823,7 +842,7 @@
 
       <div class="chat-list" id="chatList"></div>
 
-      <!-- Panel al tocar '+' para agregar contacto con Nombre + Avatar/Foto (Solo lo configuras tú) -->
+      <!-- Panel al tocar '+' -->
       <div class="add-drawer" id="addDrawer">
         <div class="add-drawer-header">
           <span>Nuevo contacto</span>
@@ -892,7 +911,7 @@
     </main>
   </div>
 
-  <!-- MODAL 1: Personalización Silenciosa de Contacto (El otro usuario NO se entera) -->
+  <!-- MODAL 1: Personalización Silenciosa de Contacto -->
   <div class="modal-overlay" id="modalEditarContacto">
     <div class="story-creator-box">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -993,7 +1012,7 @@
       <div class="story-tap-right" onclick="siguienteEstadoVisor()"></div>
     </div>
   </div>
-  <script>
+<script>
     const PREFIJO = "victor12345maket-wa-";
     let peer = null;
     let conexiones = {};
@@ -1017,81 +1036,81 @@
     let perfilTempAdd = { emoji: "👤", foto: "" };
     let perfilTempEdit = { emoji: "👤", foto: "" };
 
-    // Control de sonido y notificaciones del sistema
-    let sonidoActivo = true;
+    // Control de Notificaciones Reales del Sistema
+    let notifHabilitadas = true;
     try {
-      const prefSonido = localStorage.getItem('wa_gh_sonido');
-      if (prefSonido === '0') sonidoActivo = false;
+      if (localStorage.getItem('wa_gh_notif') === '0') notifHabilitadas = false;
     } catch (e) {}
 
-    function actualizarBotonSonido() {
-      const btn = document.getElementById('btnSonido');
+    function actualizarBotonNotificaciones() {
+      const btn = document.getElementById('btnNotifReal');
       if (!btn) return;
-      const permisoConcedido = ('Notification' in window) && Notification.permission === 'granted';
-      btn.textContent = sonidoActivo ? (permisoConcedido ? "🔔" : "🔔!") : "🔕";
-      btn.title = sonidoActivo
-        ? (permisoConcedido ? "Sonido y notificaciones activos (clic para silenciar)" : "Toca para activar notificaciones en la barra del sistema")
-        : "Notificaciones silenciadas (clic para activar)";
+
+      if (!('Notification' in window)) {
+        btn.textContent = "🚫 Sin notif.";
+        btn.classList.remove('active');
+        return;
+      }
+
+      if (Notification.permission === 'denied') {
+        btn.textContent = "🚫 Bloqueadas";
+        btn.classList.remove('active');
+        btn.title = "Las notificaciones están bloqueadas en la configuración de tu navegador";
+        return;
+      }
+
+      if (Notification.permission === 'granted' && notifHabilitadas) {
+        btn.textContent = "🔔 Activas";
+        btn.classList.add('active');
+        btn.title = "Notificaciones reales activas (clic para desactivar)";
+      } else if (Notification.permission === 'granted' && !notifHabilitadas) {
+        btn.textContent = "🔕 Pausadas";
+        btn.classList.remove('active');
+        btn.title = "Notificaciones pausadas (clic para reactivar)";
+      } else {
+        btn.textContent = "🔔 Activar";
+        btn.classList.remove('active');
+        btn.title = "Toca para permitir notificaciones en tu celular o PC";
+      }
     }
 
-    function solicitarPermisoNotificaciones() {
-      if ('Notification' in window && Notification.permission === 'default') {
-        Notification.requestPermission().then(() => {
-          actualizarBotonSonido();
+    function gestionarNotificacionesReales() {
+      if (!('Notification' in window)) {
+        alert("Este navegador no soporta notificaciones del sistema.");
+        return;
+      }
+
+      if (Notification.permission === 'denied') {
+        alert("Tienes las notificaciones bloqueadas para esta página. Actívalas tocando el ícono de candado/ajustes junto a la dirección web arriba.");
+        return;
+      }
+
+      if (Notification.permission === 'default') {
+        Notification.requestPermission().then(permiso => {
+          if (permiso === 'granted') {
+            notifHabilitadas = true;
+            try { localStorage.setItem('wa_gh_notif', '1'); } catch (e) {}
+            const n = new Notification("WhatsApp Directo", {
+              body: "✅ ¡Notificaciones reales activadas! Cuando te escriban, toca la tarjeta para entrar al chat."
+            });
+            n.onclick = () => { try { window.focus(); } catch (e) {} n.close(); };
+          }
+          actualizarBotonNotificaciones();
         }).catch(() => {});
+        return;
       }
-    }
 
-    function toggleSonidoNotificacion() {
-      sonidoActivo = !sonidoActivo;
-      try { localStorage.setItem('wa_gh_sonido', sonidoActivo ? '1' : '0'); } catch (e) {}
-      if (sonidoActivo) {
-        solicitarPermisoNotificaciones();
-        reproducirSonidoMensaje();
-      }
-      actualizarBotonSonido();
-    }
-
-    // Desbloquea el audio y pide permiso de notificaciones al primer toque en la pantalla
-    document.addEventListener('click', function primerToque() {
-      solicitarPermisoNotificaciones();
-      document.removeEventListener('click', primerToque);
-    }, { once: true });
-
-    function reproducirSonidoMensaje() {
-      if (!sonidoActivo) return;
-      try {
-        if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
-      } catch (e) {}
-
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        if (ctx.state === 'suspended') ctx.resume();
-
-        const osc1 = ctx.createOscillator();
-        const gain1 = ctx.createGain();
-        osc1.type = 'sine';
-        osc1.frequency.setValueAtTime(587.33, ctx.currentTime); // Re5
-        osc1.frequency.setValueAtTime(880.00, ctx.currentTime + 0.11); // La5
-
-        gain1.gain.setValueAtTime(0.18, ctx.currentTime);
-        gain1.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
-
-        osc1.connect(gain1);
-        gain1.connect(ctx.destination);
-        osc1.start();
-        osc1.stop(ctx.currentTime + 0.36);
-        setTimeout(() => { try { ctx.close(); } catch (e) {} }, 450);
-      } catch (e) {}
+      // Si ya tenía permiso, alterna entre Activas y Pausadas
+      notifHabilitadas = !notifHabilitadas;
+      try { localStorage.setItem('wa_gh_notif', notifHabilitadas ? '1' : '0'); } catch (e) {}
+      actualizarBotonNotificaciones();
     }
 
     function lanzarNotificacionSistema(chat, textoMensaje, esAudio) {
-      if (!sonidoActivo) return;
+      if (!notifHabilitadas) return;
       if (!('Notification' in window) || Notification.permission !== 'granted') return;
 
-      // Solo muestra notificación en la barra si la app está minimizada, en otra pestaña o en otro chat
+      // Muestra la notificación en la barra del sistema si la app está minimizada, en otra pestaña o en otro chat
       const appOculta = document.hidden || !document.hasFocus();
       const enOtroChat = chatActivoId !== chat.id;
       if (!appOculta && !enOtroChat) return;
@@ -1144,7 +1163,7 @@
       esBot: true,
       enLinea: true,
       mensajes: [
-        { texto: "¡Hola! Tu número fijo es " + miNumero + ". Toca 🔔 arriba para activar las notificaciones en tu celular o PC.", tipo: "received", hora: "10:00", esAudio: false }
+        { texto: "¡Hola! Tu número fijo es " + miNumero + ". Toca '🔔 Activar' arriba para recibir notificaciones reales en tu barra de sistema.", tipo: "received", hora: "10:00", esAudio: false }
       ]
     };
 
@@ -1162,7 +1181,7 @@
       nombre: "Bot de Prueba",
       avatar: "🤖",
       foto: "",
-      texto: "¡Bienvenido a WhatsApp Directo! 🎉 Toca '+' en tu círculo o '⚙️ Estados' para subir y gestionar tus historias.",
+      texto: "¡Bienvenido a WhatsApp Directo! 🎉 Toca '+' en tu círculo o '⚙️' para subir y gestionar tus historias.",
       imagen: "",
       color: "#005c4b",
       hora: "Hoy",
@@ -1525,7 +1544,6 @@
           esAudio: esAudio
         });
 
-        reproducirSonidoMensaje();
         lanzarNotificacionSistema(chat, data.texto, esAudio);
 
         guardar();
@@ -2020,14 +2038,13 @@
         setTimeout(() => {
           const respuestaBot = esAudio
             ? "🤖 ¡Recibí tu nota de voz! Dale play arriba para escucharla."
-            : "Soy el bot de prueba 🤖. Si minimizas esta ventana y alguien te escribe, te llegará una notificación arriba para teletransportarte aquí.";
+            : "Soy el bot de prueba 🤖. Si minimizas esta ventana y alguien te escribe, te llegará una notificación real arriba para teletransportarte directo a su chat.";
           chat.mensajes.push({
             texto: respuestaBot,
             tipo: "received",
             hora: horaActual(),
             esAudio: false
           });
-          reproducirSonidoMensaje();
           lanzarNotificacionSistema(chat, respuestaBot, false);
           document.getElementById('activeStatus').textContent = "🟢 en línea";
           guardar();
@@ -2170,7 +2187,7 @@
       }
     }
 
-    actualizarBotonSonido();
+    actualizarBotonNotificaciones();
     if (typeof Peer !== 'undefined') iniciarRed(miNumero);
     renderizarEstados();
     renderizarLista();

@@ -131,7 +131,7 @@
       gap: 4px;
       cursor: pointer;
       flex-shrink: 0;
-      width: 60px;
+      width: 62px;
     }
 
     .story-ring {
@@ -147,13 +147,8 @@
       transition: border-color 0.2s;
     }
 
-    .story-ring.seen {
-      border-color: #64748b;
-    }
-
-    .story-ring.no-story {
-      border: 2px dashed var(--muted);
-    }
+    .story-ring.seen { border-color: #64748b; }
+    .story-ring.no-story { border: 2px dashed var(--muted); }
 
     .story-avatar {
       width: 100%;
@@ -190,13 +185,26 @@
       border: 2px solid #131d24;
     }
 
+    .story-count-badge {
+      position: absolute;
+      top: -3px;
+      left: -3px;
+      background: #202c33;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 10px;
+    }
+
     .story-name {
       font-size: 0.7rem;
       color: var(--muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 60px;
+      max-width: 62px;
     }
 
     .search-box {
@@ -388,7 +396,7 @@
 
     .icon-btn:hover { background: #2a3942; color: var(--text); }
 
-    /* ÁREA DE MENSAJES CON SCROLL GARANTIZADO AL 100% ZOOM */
+    /* ÁREA DE MENSAJES CON SCROLL GARANTIZADO EN CUALQUIER ZOOM */
     .messages-area {
       flex: 1;
       min-height: 0;
@@ -574,7 +582,7 @@
       flex-shrink: 0;
     }
 
-    /* MODALES DE ESTADOS */
+    /* MODALES DE ESTADOS Y GESTIÓN */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -591,11 +599,53 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       width: 100%;
-      max-width: 400px;
+      max-width: 410px;
       padding: 18px;
       display: flex;
       flex-direction: column;
       gap: 12px;
+      max-height: 88dvh;
+    }
+
+    .my-stories-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      max-height: 360px;
+      padding-right: 4px;
+    }
+
+    .my-story-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #111b21;
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 10px;
+      gap: 10px;
+    }
+
+    .my-story-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      color: #fff;
+      overflow: hidden;
+      flex-shrink: 0;
+      text-align: center;
+      padding: 2px;
+    }
+
+    .my-story-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
     .story-preview-card {
@@ -657,10 +707,16 @@
       border: 1px solid var(--border);
     }
 
-    .story-progress-bar {
+    .story-progress-container {
+      display: flex;
+      gap: 4px;
+      margin: 10px 12px 0;
+    }
+
+    .story-progress-segment {
+      flex: 1;
       height: 3px;
       background: rgba(255, 255, 255, 0.25);
-      margin: 10px 12px 0;
       border-radius: 3px;
       overflow: hidden;
     }
@@ -669,7 +725,6 @@
       height: 100%;
       width: 0%;
       background: var(--accent);
-      transition: width 0.1s linear;
     }
 
     .story-viewer-header {
@@ -677,6 +732,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      z-index: 5;
     }
 
     .story-viewer-content {
@@ -689,6 +745,7 @@
       font-size: 1.45rem;
       font-weight: 700;
       position: relative;
+      user-select: none;
     }
 
     .story-viewer-content img {
@@ -697,6 +754,17 @@
       border-radius: 10px;
       object-fit: contain;
     }
+
+    .story-tap-left, .story-tap-right {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 35%;
+      z-index: 4;
+      cursor: pointer;
+    }
+    .story-tap-left { left: 0; }
+    .story-tap-right { right: 0; }
 
     @media (max-width: 768px) {
       .app-container {
@@ -721,8 +789,8 @@
     <aside class="screen sidebar" id="screenLista">
       <div class="sidebar-header">
         <h1>WhatsApp</h1>
-        <div style="display:flex; align-items:center; gap:8px;">
-          <button class="icon-btn" onclick="abrirCreadorEstado()" title="Subir estado">⭕ Estado</button>
+        <div style="display:flex; align-items:center; gap:4px;">
+          <button class="icon-btn" onclick="abrirGestorEstados()" title="Ver y gestionar mis estados">⚙️ Mis estados</button>
           <span id="estadoRed" style="font-size:0.78rem; color:#fbbf24;">Conectando...</span>
         </div>
       </div>
@@ -790,6 +858,23 @@
     </main>
   </div>
 
+  <!-- Modal para Gestionar Mis Estados -->
+  <div class="modal-overlay" id="modalGestorEstados">
+    <div class="story-creator-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="color:var(--accent);">Mis Estados Publicados</strong>
+        <button class="icon-btn" onclick="cerrarGestorEstados()">✕</button>
+      </div>
+
+      <div class="my-stories-list" id="myStoriesList"></div>
+
+      <div style="display:flex; gap:8px; justify-content:space-between; margin-top:4px;">
+        <button onclick="verEstadosDeUsuario(miNumero); cerrarGestorEstados();" id="btnVerTodosMios" style="background:#2a3942; color:var(--text); border:none; padding:9px 12px; border-radius:10px; font-size:0.85rem; cursor:pointer;">👁️ Ver todos</button>
+        <button onclick="cerrarGestorEstados(); abrirCreadorEstado();" style="background:var(--accent); color:#0b141a; border:none; padding:9px 16px; border-radius:10px; font-weight:700; cursor:pointer; flex:1;">+ Subir nuevo estado</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal para Crear Estado -->
   <div class="modal-overlay" id="modalCrearEstado">
     <div class="story-creator-box">
@@ -822,12 +907,10 @@
     </div>
   </div>
 
-  <!-- Modal para Ver Estado -->
+  <!-- Modal para Ver Estados en Secuencia -->
   <div class="modal-overlay" id="modalVerEstado">
     <div class="story-viewer-box">
-      <div class="story-progress-bar">
-        <div class="story-progress-fill" id="storyProgressFill"></div>
-      </div>
+      <div class="story-progress-container" id="storyProgressContainer"></div>
       <div class="story-viewer-header">
         <div style="display:flex; align-items:center; gap:8px;">
           <span id="viewerAvatar" style="font-size:1.3rem;">👤</span>
@@ -836,13 +919,17 @@
             <small id="viewerTime" style="font-size:0.72rem; color:var(--muted);">10:00</small>
           </div>
         </div>
-        <button class="icon-btn" onclick="cerrarVisorEstado()">✕</button>
+        <div style="display:flex; align-items:center; gap:4px;">
+          <button class="icon-btn" id="viewerDeleteBtn" onclick="borrarEstadoActualEnVisor()" title="Borrar este estado" style="display:none;">🗑️</button>
+          <button class="icon-btn" onclick="cerrarVisorEstado()">✕</button>
+        </div>
       </div>
       <div class="story-viewer-content" id="viewerContent"></div>
+      <div class="story-tap-left" onclick="anteriorEstadoVisor()"></div>
+      <div class="story-tap-right" onclick="siguienteEstadoVisor()"></div>
     </div>
   </div>
-
-  <script>
+<script>
     const PREFIJO = "victor12345maket-wa-";
     let peer = null;
     let conexiones = {};
@@ -858,6 +945,8 @@
     let colorEstadoActual = "#005c4b";
     let imagenEstadoBase64 = "";
     let timerEstado = null;
+    let listaVisorActual = [];
+    let indiceVisorActual = 0;
 
     function generarNumeroUnico() {
       return String(Math.floor(100000 + Math.random() * 899999));
@@ -897,10 +986,11 @@
     }
 
     const estadoBotDefault = {
+      id: "st-bot-1",
       numero: "bot",
       nombre: "Bot de Prueba",
       avatar: "🤖",
-      texto: "¡Bienvenido a WhatsApp Directo! 🎉 Toca tu círculo arriba para subir tu propio estado.",
+      texto: "¡Bienvenido a WhatsApp Directo! 🎉 Toca '+' en tu círculo o '⚙️ Mis estados' para subir y gestionar tus historias.",
       imagen: "",
       color: "#005c4b",
       hora: "Hoy",
@@ -909,11 +999,15 @@
 
     let estados = [estadoBotDefault];
     try {
-      const miEstadoGuardado = localStorage.getItem('wa_gh_mi_estado');
-      if (miEstadoGuardado) {
-        const parsed = JSON.parse(miEstadoGuardado);
-        parsed.numero = miNumero;
-        estados.unshift(parsed);
+      const misEstadosGuardados = localStorage.getItem('wa_gh_mis_estados');
+      if (misEstadosGuardados) {
+        const parsed = JSON.parse(misEstadosGuardados);
+        if (Array.isArray(parsed)) {
+          parsed.forEach(st => {
+            st.numero = miNumero;
+            estados.unshift(st);
+          });
+        }
       }
     } catch (e) {}
 
@@ -927,6 +1021,13 @@
         }));
         localStorage.setItem('wa_gh_chats', JSON.stringify(chatsLigeros));
         localStorage.setItem('wa_gh_num', miNumero);
+      } catch (e) {}
+    }
+
+    function guardarMisEstados() {
+      try {
+        const mios = estados.filter(e => e.numero === miNumero);
+        localStorage.setItem('wa_gh_mis_estados', JSON.stringify(mios));
       } catch (e) {}
     }
 
@@ -1067,19 +1168,19 @@
       return chat;
     }
 
+    function enviarMisEstadosAConexion(conn) {
+      if (!conn || !conn.open) return;
+      const misEstados = estados.filter(e => e.numero === miNumero);
+      conn.send({ tipoPaquete: 'lista_estados', estados: misEstados });
+    }
+
     function escucharConexion(conn, numero) {
       conn.on('open', () => {
         conexiones[numero] = conn;
         actualizarEstadoChat(numero, true);
 
-        // 1. Pide automáticamente el estado actual del otro contacto
         conn.send({ tipoPaquete: 'solicitar_estado' });
-
-        // 2. Envía tu propio estado si tienes uno publicado
-        const miEstado = estados.find(e => e.numero === miNumero);
-        if (miEstado) {
-          conn.send({ tipoPaquete: 'estado', estado: miEstado });
-        }
+        enviarMisEstadosAConexion(conn);
 
         if (colaPendiente[numero] && colaPendiente[numero].length > 0) {
           colaPendiente[numero].forEach(paquete => conn.send(paquete));
@@ -1090,28 +1191,26 @@
       conn.on('data', data => {
         if (!data) return;
 
-        // Si el otro contacto pide tu estado, se lo envías al instante
         if (data.tipoPaquete === 'solicitar_estado') {
-          const miEstado = estados.find(e => e.numero === miNumero);
-          if (miEstado && conn.open) {
-            conn.send({ tipoPaquete: 'estado', estado: miEstado });
-          }
+          enviarMisEstadosAConexion(conn);
           return;
         }
 
-        // Si recibes el estado de otro contacto, lo guardas y lo muestras arriba
-        if (data.tipoPaquete === 'estado' && data.estado) {
+        if (data.tipoPaquete === 'lista_estados' && Array.isArray(data.estados)) {
           const chatContacto = obtenerOCrearChat(numero, true);
           estados = estados.filter(e => e.numero !== numero);
-          estados.push({
-            numero: numero,
-            nombre: chatContacto.nombre,
-            avatar: chatContacto.avatar,
-            texto: data.estado.texto || "",
-            imagen: data.estado.imagen || "",
-            color: data.estado.color || "#005c4b",
-            hora: data.estado.hora || horaActual(),
-            visto: false
+          data.estados.forEach(st => {
+            estados.push({
+              id: st.id || ("st-" + numero + "-" + Math.random()),
+              numero: numero,
+              nombre: chatContacto.nombre,
+              avatar: chatContacto.avatar,
+              texto: st.texto || "",
+              imagen: st.imagen || "",
+              color: st.color || "#005c4b",
+              hora: st.hora || horaActual(),
+              visto: false
+            });
           });
           renderizarEstados();
           return;
@@ -1174,9 +1273,11 @@
       if (limpio.length < 3) return;
       const anterior = miNumero;
       miNumero = limpio;
-      const miEst = estados.find(e => e.numero === anterior);
-      if (miEst) miEst.numero = miNumero;
+      estados.forEach(e => {
+        if (e.numero === anterior) e.numero = miNumero;
+      });
       guardar();
+      guardarMisEstados();
       renderizarEstados();
       iniciarRed(miNumero);
     }
@@ -1185,46 +1286,106 @@
     function verificarScroll() {
       const area = document.getElementById('messagesArea');
       const btn = document.getElementById('scrollDownBtn');
-      const distanciaAlFondo = area.scrollHeight - area.scrollTop - area.clientHeight;
-      btn.style.display = distanciaAlFondo > 70 ? 'flex' : 'none';
+      if (!area || !btn) return;
+      const distanciaAlFondo = Math.round(area.scrollHeight - area.scrollTop - area.clientHeight);
+      btn.style.display = distanciaAlFondo > 25 ? 'flex' : 'none';
     }
 
     function bajarAlFinal() {
       const area = document.getElementById('messagesArea');
+      if (!area) return;
       area.scrollTo({ top: area.scrollHeight, behavior: 'smooth' });
       setTimeout(verificarScroll, 350);
     }
 
-    /* FUNCIONES DE ESTADOS */
+    window.addEventListener('resize', verificarScroll);
+
+    /* FUNCIONES DE ESTADOS Y GESTIÓN */
     function renderizarEstados() {
       const bar = document.getElementById('storiesBar');
-      const miEstado = estados.find(e => e.numero === miNumero);
-      const otrosEstados = estados.filter(e => e.numero !== miNumero);
+      const misEstados = estados.filter(e => e.numero === miNumero);
+      const ultimoMio = misEstados[0];
+      const todosVistosMios = misEstados.length > 0 && misEstados.every(e => e.visto);
+
+      const mapaOtros = {};
+      estados.filter(e => e.numero !== miNumero).forEach(st => {
+        if (!mapaOtros[st.numero]) mapaOtros[st.numero] = [];
+        mapaOtros[st.numero].push(st);
+      });
 
       let html = `
-        <div class="story-item" onclick="${miEstado ? `verEstado('${miNumero}')` : 'abrirCreadorEstado()'}">
-          <div class="story-ring ${miEstado ? (miEstado.visto ? 'seen' : '') : 'no-story'}">
+        <div class="story-item" onclick="${misEstados.length > 0 ? `verEstadosDeUsuario('${miNumero}')` : 'abrirCreadorEstado()'}">
+          <div class="story-ring ${misEstados.length > 0 ? (todosVistosMios ? 'seen' : '') : 'no-story'}">
+            ${misEstados.length > 0 ? `<span class="story-count-badge">${misEstados.length}</span>` : ''}
             <div class="story-avatar">
-              ${miEstado && miEstado.imagen ? `<img src="${escapar(miEstado.imagen)}">` : '😎'}
+              ${ultimoMio && ultimoMio.imagen ? `<img src="${escapar(ultimoMio.imagen)}">` : '😎'}
             </div>
-            <div class="story-add-badge" onclick="event.stopPropagation(); abrirCreadorEstado()">+</div>
+            <div class="story-add-badge" onclick="event.stopPropagation(); abrirCreadorEstado()" title="Añadir estado">+</div>
           </div>
           <span class="story-name">Mi estado</span>
         </div>
       `;
 
-      html += otrosEstados.map(st => `
-        <div class="story-item" onclick="verEstado('${escapar(st.numero)}')">
-          <div class="story-ring ${st.visto ? 'seen' : ''}">
-            <div class="story-avatar">
-              ${st.imagen ? `<img src="${escapar(st.imagen)}">` : st.avatar}
+      Object.keys(mapaOtros).forEach(num => {
+        const grupo = mapaOtros[num];
+        const primero = grupo[0];
+        const todosVistos = grupo.every(e => e.visto);
+        html += `
+          <div class="story-item" onclick="verEstadosDeUsuario('${escapar(num)}')">
+            <div class="story-ring ${todosVistos ? 'seen' : ''}">
+              ${grupo.length > 1 ? `<span class="story-count-badge">${grupo.length}</span>` : ''}
+              <div class="story-avatar">
+                ${primero.imagen ? `<img src="${escapar(primero.imagen)}">` : primero.avatar}
+              </div>
             </div>
+            <span class="story-name">${escapar(primero.nombre)}</span>
           </div>
-          <span class="story-name">${escapar(st.nombre)}</span>
-        </div>
-      `).join('');
+        `;
+      });
 
       bar.innerHTML = html;
+    }
+
+    function abrirGestorEstados() {
+      const listaEl = document.getElementById('myStoriesList');
+      const misEstados = estados.filter(e => e.numero === miNumero);
+      const btnVerTodos = document.getElementById('btnVerTodosMios');
+
+      btnVerTodos.style.display = misEstados.length > 0 ? 'inline-block' : 'none';
+
+      if (misEstados.length === 0) {
+        listaEl.innerHTML = `<div style="text-align:center; color:var(--muted); padding:24px 10px; font-size:0.9rem;">Aún no has subido ningún estado.<br>Toca <b>"+ Subir nuevo estado"</b> para publicar uno.</div>`;
+      } else {
+        listaEl.innerHTML = misEstados.map((st, idx) => `
+          <div class="my-story-row">
+            <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1; cursor:pointer;" onclick="cerrarGestorEstados(); verEstadosDeUsuario('${miNumero}', ${idx});">
+              <div class="my-story-thumb" style="background:${st.color};">
+                ${st.imagen ? `<img src="${escapar(st.imagen)}">` : `<span>${escapar((st.texto || '').slice(0, 14))}</span>`}
+              </div>
+              <div style="min-width:0; flex:1;">
+                <strong style="font-size:0.88rem; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapar(st.texto || '📷 Foto de estado')}</strong>
+                <small style="color:var(--muted); font-size:0.74rem;">Publicado: ${st.hora}</small>
+              </div>
+            </div>
+            <button class="icon-btn" onclick="eliminarMiEstado('${st.id}')" title="Borrar estado" style="color:#ef4444;">🗑️</button>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('modalGestorEstados').style.display = 'flex';
+    }
+
+    function cerrarGestorEstados() {
+      document.getElementById('modalGestorEstados').style.display = 'none';
+    }
+
+    function eliminarMiEstado(idEstado) {
+      estados = estados.filter(e => e.id !== idEstado);
+      guardarMisEstados();
+      renderizarEstados();
+      abrirGestorEstados();
+
+      Object.values(conexiones).forEach(conn => enviarMisEstadosAConexion(conn));
     }
 
     function abrirCreadorEstado() {
@@ -1281,6 +1442,7 @@
       if (!texto && !imagenEstadoBase64) return;
 
       const nuevoEstado = {
+        id: "st-" + miNumero + "-" + Date.now(),
         numero: miNumero,
         nombre: "Mi estado",
         avatar: "😎",
@@ -1291,30 +1453,47 @@
         visto: false
       };
 
-      estados = estados.filter(e => e.numero !== miNumero);
       estados.unshift(nuevoEstado);
-      try { localStorage.setItem('wa_gh_mi_estado', JSON.stringify(nuevoEstado)); } catch (e) {}
-
+      guardarMisEstados();
       renderizarEstados();
       cerrarCreadorEstado();
 
-      Object.values(conexiones).forEach(conn => {
-        if (conn && conn.open) {
-          conn.send({ tipoPaquete: 'estado', estado: nuevoEstado });
-        }
-      });
+      Object.values(conexiones).forEach(conn => enviarMisEstadosAConexion(conn));
     }
 
-    function verEstado(numero) {
-      const st = estados.find(e => e.numero === numero);
-      if (!st) return;
+    function verEstadosDeUsuario(numero, indiceInicial = 0) {
+      listaVisorActual = estados.filter(e => e.numero === numero);
+      if (listaVisorActual.length === 0) return;
+
+      indiceVisorActual = Math.max(0, Math.min(indiceInicial, listaVisorActual.length - 1));
+      document.getElementById('modalVerEstado').style.display = 'flex';
+      mostrarSlideVisor();
+    }
+
+    function mostrarSlideVisor() {
+      const st = listaVisorActual[indiceVisorActual];
+      if (!st) {
+        cerrarVisorEstado();
+        return;
+      }
 
       st.visto = true;
+      if (st.numero === miNumero) guardarMisEstados();
       renderizarEstados();
 
       document.getElementById('viewerAvatar').textContent = st.avatar;
       document.getElementById('viewerName').textContent = st.nombre;
       document.getElementById('viewerTime').textContent = st.hora;
+
+      const deleteBtn = document.getElementById('viewerDeleteBtn');
+      deleteBtn.style.display = st.numero === miNumero ? 'inline-block' : 'none';
+
+      const progContainer = document.getElementById('storyProgressContainer');
+      progContainer.innerHTML = listaVisorActual.map((_, idx) => `
+        <div class="story-progress-segment">
+          <div class="story-progress-fill" id="progFill-${idx}" style="width:${idx < indiceVisorActual ? '100%' : '0%'};"></div>
+        </div>
+      `).join('');
 
       const content = document.getElementById('viewerContent');
       content.style.background = st.imagen ? '#0b141a' : st.color;
@@ -1323,19 +1502,53 @@
         ${st.texto ? `<div style="${st.imagen ? 'position:absolute; bottom:24px; left:16px; right:16px; background:rgba(0,0,0,0.65); padding:10px; border-radius:10px; font-size:1rem;' : ''}">${escapar(st.texto)}</div>` : ''}
       `;
 
-      const fill = document.getElementById('storyProgressFill');
-      fill.style.width = '0%';
-      document.getElementById('modalVerEstado').style.display = 'flex';
-
       clearInterval(timerEstado);
       let progreso = 0;
+      const fillActual = document.getElementById(`progFill-${indiceVisorActual}`);
       timerEstado = setInterval(() => {
         progreso += 2;
-        fill.style.width = progreso + '%';
+        if (fillActual) fillActual.style.width = progreso + '%';
         if (progreso >= 100) {
-          cerrarVisorEstado();
+          siguienteEstadoVisor();
         }
       }, 100);
+    }
+
+    function siguienteEstadoVisor() {
+      if (indiceVisorActual + 1 < listaVisorActual.length) {
+        indiceVisorActual++;
+        mostrarSlideVisor();
+      } else {
+        cerrarVisorEstado();
+      }
+    }
+
+    function anteriorEstadoVisor() {
+      if (indiceVisorActual > 0) {
+        indiceVisorActual--;
+        mostrarSlideVisor();
+      } else {
+        mostrarSlideVisor();
+      }
+    }
+
+    function borrarEstadoActualEnVisor() {
+      const st = listaVisorActual[indiceVisorActual];
+      if (!st || st.numero !== miNumero) return;
+      clearInterval(timerEstado);
+
+      estados = estados.filter(e => e.id !== st.id);
+      listaVisorActual.splice(indiceVisorActual, 1);
+      guardarMisEstados();
+      renderizarEstados();
+      Object.values(conexiones).forEach(conn => enviarMisEstadosAConexion(conn));
+
+      if (listaVisorActual.length === 0) {
+        cerrarVisorEstado();
+      } else {
+        if (indiceVisorActual >= listaVisorActual.length) indiceVisorActual = listaVisorActual.length - 1;
+        mostrarSlideVisor();
+      }
     }
 
     function cerrarVisorEstado() {
@@ -1656,3 +1869,4 @@
   </script>
 </body>
 </html>
+ 

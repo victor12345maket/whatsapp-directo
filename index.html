@@ -106,6 +106,91 @@
       text-align: center;
     }
 
+    /* SECCIÓN DE ESTADOS (HISTORIAS) */
+    .stories-bar {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      overflow-x: auto;
+      background: #131d24;
+      flex-shrink: 0;
+    }
+
+    .stories-bar::-webkit-scrollbar { height: 3px; }
+    .stories-bar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    .story-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+      width: 58px;
+    }
+
+    .story-ring {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      padding: 2px;
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .story-ring.no-story {
+      border: 2px dashed var(--muted);
+    }
+
+    .story-avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #2a3942;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      overflow: hidden;
+    }
+
+    .story-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .story-add-badge {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #0b141a;
+      font-size: 0.85rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #131d24;
+    }
+
+    .story-name {
+      font-size: 0.7rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 58px;
+    }
+
     .search-box {
       padding: 10px 12px;
       border-bottom: 1px solid var(--border);
@@ -325,17 +410,44 @@
       text-align: center;
     }
 
+    /* NOTAS DE VOZ INTEGRADAS AL COLOR DEL CHAT */
     .voice-bubble {
       display: flex;
       align-items: center;
-      min-width: 210px;
+      gap: 8px;
+      min-width: 220px;
+      padding: 2px 0;
+    }
+
+    .voice-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      flex-shrink: 0;
     }
 
     .voice-bubble audio {
       width: 100%;
-      height: 36px;
-      max-width: 240px;
+      height: 34px;
+      max-width: 225px;
       outline: none;
+      border-radius: 18px;
+      color-scheme: dark;
+      filter: invert(90%) hue-rotate(140deg) contrast(1.05);
+      opacity: 0.92;
+    }
+
+    .msg.sent .voice-bubble audio {
+      background: #00473a;
+    }
+
+    .msg.received .voice-bubble audio {
+      background: #182229;
     }
 
     .msg-meta {
@@ -350,22 +462,36 @@
 
     .ticks { color: #53bdeb; font-weight: bold; }
 
+    /* BOTÓN OSCURO PARA BAJAR AL FINAL DEL CHAT (ESTILO WHATSAPP) */
     .scroll-down-btn {
       position: absolute;
-      bottom: 70px;
+      bottom: 74px;
       right: 18px;
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
-      background: var(--panel-bg);
-      border: 1px solid var(--border);
-      color: var(--text);
+      background: #202c33;
+      border: 1px solid #374248;
+      color: #aebac1;
       cursor: pointer;
       display: none;
       align-items: center;
       justify-content: center;
-      z-index: 10;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.5);
+      z-index: 12;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .scroll-down-btn:hover {
+      background: #2a3942;
+      color: var(--text);
+      transform: translateY(1px);
+    }
+
+    .scroll-down-btn svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
     }
 
     .input-area {
@@ -437,6 +563,130 @@
       flex-shrink: 0;
     }
 
+    /* MODALES DE ESTADOS */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .story-creator-box {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 400px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .story-preview-card {
+      width: 100%;
+      height: 230px;
+      border-radius: 12px;
+      background: #005c4b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #fff;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .story-preview-card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .story-preview-card span {
+      position: relative;
+      z-index: 2;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.8);
+      word-break: break-word;
+    }
+
+    .color-dots {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .color-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid #fff;
+    }
+
+    .story-viewer-box {
+      width: 100%;
+      max-width: 420px;
+      height: 82dvh;
+      background: #0b141a;
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      border: 1px solid var(--border);
+    }
+
+    .story-progress-bar {
+      height: 3px;
+      background: rgba(255, 255, 255, 0.25);
+      margin: 10px 12px 0;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .story-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.1s linear;
+    }
+
+    .story-viewer-header {
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .story-viewer-content {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      font-size: 1.45rem;
+      font-weight: 700;
+      position: relative;
+    }
+
+    .story-viewer-content img {
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 10px;
+      object-fit: contain;
+    }
+
     @media (max-width: 768px) {
       .app-container {
         max-width: 100%;
@@ -456,10 +706,14 @@
 </head>
 <body>
   <div class="app-container">
+    <!-- Lista de Chats y Estados -->
     <aside class="screen sidebar" id="screenLista">
       <div class="sidebar-header">
         <h1>WhatsApp</h1>
-        <span id="estadoRed" style="font-size:0.78rem; color:#fbbf24;">Conectando...</span>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button class="icon-btn" onclick="abrirCreadorEstado()" title="Subir estado">⭕ Estado</button>
+          <span id="estadoRed" style="font-size:0.78rem; color:#fbbf24;">Conectando...</span>
+        </div>
       </div>
 
       <div class="my-id-bar">
@@ -470,6 +724,9 @@
           <button class="icon-btn" onclick="cambiarMiNumero()" title="Guardar">✓</button>
         </div>
       </div>
+
+      <!-- Barra horizontal de Estados -->
+      <div class="stories-bar" id="storiesBar"></div>
 
       <div class="search-box">
         <input type="text" id="searchInput" placeholder="Buscar chat..." oninput="renderizarLista()">
@@ -491,6 +748,7 @@
       <button class="fab-add" onclick="toggleAgregar()" title="Nuevo chat">+</button>
     </aside>
 
+    <!-- Ventana de Chat -->
     <main class="screen chat-window mobile-hide" id="screenChat">
       <div class="chat-header">
         <div class="header-user">
@@ -505,7 +763,11 @@
       </div>
 
       <div class="messages-area" id="messagesArea" onscroll="verificarScroll()"></div>
-      <button class="scroll-down-btn" id="scrollDownBtn" onclick="bajarAlFinal()">⬇️</button>
+
+      <!-- Botón oscuro flotante para bajar al final -->
+      <button class="scroll-down-btn" id="scrollDownBtn" onclick="bajarAlFinal()" title="Bajar al último mensaje">
+        <svg viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+      </button>
 
       <div class="input-area">
         <div class="input-pill">
@@ -515,6 +777,58 @@
         <button class="send-btn" onclick="enviarMensaje()">➤</button>
       </div>
     </main>
+  </div>
+
+  <!-- Modal para Crear Estado -->
+  <div class="modal-overlay" id="modalCrearEstado">
+    <div class="story-creator-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="color:var(--accent);">Subir nuevo estado</strong>
+        <button class="icon-btn" onclick="cerrarCreadorEstado()">✕</button>
+      </div>
+
+      <div class="story-preview-card" id="storyPreviewCard">
+        <span id="storyPreviewText">Escribe algo o sube una foto...</span>
+      </div>
+
+      <div class="color-dots">
+        <div class="color-dot" style="background:#005c4b;" onclick="cambiarColorEstado('#005c4b')"></div>
+        <div class="color-dot" style="background:#1e3a8a;" onclick="cambiarColorEstado('#1e3a8a')"></div>
+        <div class="color-dot" style="background:#7e22ce;" onclick="cambiarColorEstado('#7e22ce')"></div>
+        <div class="color-dot" style="background:#be123c;" onclick="cambiarColorEstado('#be123c')"></div>
+        <div class="color-dot" style="background:#b45309;" onclick="cambiarColorEstado('#b45309')"></div>
+      </div>
+
+      <input type="text" id="storyTextInput" placeholder="Texto de tu estado..." maxlength="120" oninput="actualizarVistaPreviaEstado()" style="background:#111b21; border:1px solid var(--border); padding:10px; border-radius:10px; color:var(--text); outline:none;">
+
+      <div style="display:flex; gap:8px; justify-content:space-between;">
+        <label style="background:#2a3942; padding:9px 12px; border-radius:10px; cursor:pointer; font-size:0.85rem; flex:1; text-align:center;">
+          📷 Elegir Foto
+          <input type="file" id="storyFileInput" accept="image/*" style="display:none;" onchange="cargarFotoEstado(event)">
+        </label>
+        <button onclick="publicarEstado()" style="background:var(--accent); color:#0b141a; border:none; padding:9px 18px; border-radius:10px; font-weight:700; cursor:pointer;">Publicar ➤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal para Ver Estado -->
+  <div class="modal-overlay" id="modalVerEstado">
+    <div class="story-viewer-box">
+      <div class="story-progress-bar">
+        <div class="story-progress-fill" id="storyProgressFill"></div>
+      </div>
+      <div class="story-viewer-header">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span id="viewerAvatar" style="font-size:1.3rem;">👤</span>
+          <div>
+            <strong id="viewerName" style="font-size:0.9rem; display:block;">Usuario</strong>
+            <small id="viewerTime" style="font-size:0.72rem; color:var(--muted);">10:00</small>
+          </div>
+        </div>
+        <button class="icon-btn" onclick="cerrarVisorEstado()">✕</button>
+      </div>
+      <div class="story-viewer-content" id="viewerContent"></div>
+    </div>
   </div>
 
   <script>
@@ -528,6 +842,11 @@
     let estaGrabando = false;
     let iniciandoGrabacion = false;
     let contextoAudioRespaldo = null;
+
+    // Variables de Estados
+    let colorEstadoActual = "#005c4b";
+    let imagenEstadoBase64 = "";
+    let timerEstado = null;
 
     function generarNumeroUnico() {
       return String(Math.floor(100000 + Math.random() * 899999));
@@ -565,6 +884,18 @@
     } catch (e) {
       chats = [botDefault];
     }
+
+    let estados = [
+      {
+        numero: "bot",
+        nombre: "Bot de Prueba",
+        avatar: "🤖",
+        texto: "¡Bienvenido a WhatsApp Directo! 🎉 Toca tu círculo arriba para subir tu propio estado.",
+        imagen: "",
+        color: "#005c4b",
+        hora: "Hoy"
+      }
+    ];
 
     let chatActivoId = chats[0].id;
 
@@ -714,6 +1045,13 @@
       conn.on('open', () => {
         conexiones[numero] = conn;
         actualizarEstadoChat(numero, true);
+
+        // Enviar mi estado actual si tengo uno publicado
+        const miEstado = estados.find(e => e.numero === miNumero);
+        if (miEstado) {
+          conn.send({ tipoPaquete: 'estado', estado: miEstado });
+        }
+
         if (colaPendiente[numero] && colaPendiente[numero].length > 0) {
           colaPendiente[numero].forEach(paquete => conn.send(paquete));
           colaPendiente[numero] = [];
@@ -721,7 +1059,25 @@
       });
 
       conn.on('data', data => {
-        if (!data || typeof data.texto !== 'string') return;
+        if (!data) return;
+
+        // Si es un estado compartido por el contacto
+        if (data.tipoPaquete === 'estado' && data.estado) {
+          estados = estados.filter(e => e.numero !== numero);
+          estados.push({
+            numero: numero,
+            nombre: "Usuario " + numero,
+            avatar: "👤",
+            texto: data.estado.texto || "",
+            imagen: data.estado.imagen || "",
+            color: data.estado.color || "#005c4b",
+            hora: data.estado.hora || horaActual()
+          });
+          renderizarEstados();
+          return;
+        }
+
+        if (typeof data.texto !== 'string') return;
         const chat = obtenerOCrearChat(numero, true);
         chat.enLinea = true;
         chat.mensajes.push({
@@ -780,17 +1136,165 @@
       iniciarRed(miNumero);
     }
 
+    /* SCROLL HACIA ABAJO */
     function verificarScroll() {
       const area = document.getElementById('messagesArea');
       const btn = document.getElementById('scrollDownBtn');
-      btn.style.display = (area.scrollHeight - area.scrollTop - area.clientHeight) > 120 ? 'flex' : 'none';
+      const distanciaAlFondo = area.scrollHeight - area.scrollTop - area.clientHeight;
+      btn.style.display = distanciaAlFondo > 90 ? 'flex' : 'none';
     }
 
     function bajarAlFinal() {
       const area = document.getElementById('messagesArea');
       area.scrollTo({ top: area.scrollHeight, behavior: 'smooth' });
+      setTimeout(verificarScroll, 350);
     }
 
+    /* FUNCIONES DE ESTADOS */
+    function renderizarEstados() {
+      const bar = document.getElementById('storiesBar');
+      const miEstado = estados.find(e => e.numero === miNumero);
+      const otrosEstados = estados.filter(e => e.numero !== miNumero);
+
+      let html = `
+        <div class="story-item" onclick="${miEstado ? `verEstado('${miNumero}')` : 'abrirCreadorEstado()'}">
+          <div class="story-ring ${miEstado ? '' : 'no-story'}">
+            <div class="story-avatar">
+              ${miEstado && miEstado.imagen ? `<img src="${escapar(miEstado.imagen)}">` : '😎'}
+            </div>
+            <div class="story-add-badge" onclick="event.stopPropagation(); abrirCreadorEstado()">+</div>
+          </div>
+          <span class="story-name">Mi estado</span>
+        </div>
+      `;
+
+      html += otrosEstados.map(st => `
+        <div class="story-item" onclick="verEstado('${escapar(st.numero)}')">
+          <div class="story-ring">
+            <div class="story-avatar">
+              ${st.imagen ? `<img src="${escapar(st.imagen)}">` : st.avatar}
+            </div>
+          </div>
+          <span class="story-name">${escapar(st.nombre)}</span>
+        </div>
+      `).join('');
+
+      bar.innerHTML = html;
+    }
+
+    function abrirCreadorEstado() {
+      imagenEstadoBase64 = "";
+      document.getElementById('storyTextInput').value = "";
+      document.getElementById('storyFileInput').value = "";
+      cambiarColorEstado("#005c4b");
+      actualizarVistaPreviaEstado();
+      document.getElementById('modalCrearEstado').style.display = 'flex';
+    }
+
+    function cerrarCreadorEstado() {
+      document.getElementById('modalCrearEstado').style.display = 'none';
+    }
+
+    function cambiarColorEstado(color) {
+      colorEstadoActual = color;
+      document.getElementById('storyPreviewCard').style.background = color;
+    }
+
+    function actualizarVistaPreviaEstado() {
+      const texto = document.getElementById('storyTextInput').value.trim();
+      const card = document.getElementById('storyPreviewCard');
+      card.innerHTML = `
+        ${imagenEstadoBase64 ? `<img src="${imagenEstadoBase64}">` : ''}
+        <span>${escapar(texto || (imagenEstadoBase64 ? '' : 'Escribe algo o sube una foto...'))}</span>
+      `;
+    }
+
+    function cargarFotoEstado(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        // Comprimir imagen para enviarla rápido por PeerJS
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = 600;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          imagenEstadoBase64 = canvas.toDataURL('image/jpeg', 0.75);
+          actualizarVistaPreviaEstado();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function publicarEstado() {
+      const texto = document.getElementById('storyTextInput').value.trim();
+      if (!texto && !imagenEstadoBase64) return;
+
+      const nuevoEstado = {
+        numero: miNumero,
+        nombre: "Mi estado",
+        avatar: "😎",
+        texto: texto,
+        imagen: imagenEstadoBase64,
+        color: colorEstadoActual,
+        hora: horaActual()
+      };
+
+      estados = estados.filter(e => e.numero !== miNumero);
+      estados.unshift(nuevoEstado);
+      renderizarEstados();
+      cerrarCreadorEstado();
+
+      // Compartir con todos los contactos en línea
+      Object.values(conexiones).forEach(conn => {
+        if (conn && conn.open) {
+          conn.send({ tipoPaquete: 'estado', estado: nuevoEstado });
+        }
+      });
+    }
+
+    function verEstado(numero) {
+      const st = estados.find(e => e.numero === numero);
+      if (!st) return;
+
+      document.getElementById('viewerAvatar').textContent = st.avatar;
+      document.getElementById('viewerName').textContent = st.nombre;
+      document.getElementById('viewerTime').textContent = st.hora;
+
+      const content = document.getElementById('viewerContent');
+      content.style.background = st.imagen ? '#0b141a' : st.color;
+      content.innerHTML = `
+        ${st.imagen ? `<img src="${escapar(st.imagen)}">` : ''}
+        ${st.texto ? `<div style="${st.imagen ? 'position:absolute; bottom:24px; left:16px; right:16px; background:rgba(0,0,0,0.65); padding:10px; border-radius:10px; font-size:1rem;' : ''}">${escapar(st.texto)}</div>` : ''}
+      `;
+
+      const fill = document.getElementById('storyProgressFill');
+      fill.style.width = '0%';
+      document.getElementById('modalVerEstado').style.display = 'flex';
+
+      clearInterval(timerEstado);
+      let progreso = 0;
+      timerEstado = setInterval(() => {
+        progreso += 2;
+        fill.style.width = progreso + '%';
+        if (progreso >= 100) {
+          cerrarVisorEstado();
+        }
+      }, 100);
+    }
+
+    function cerrarVisorEstado() {
+      clearInterval(timerEstado);
+      document.getElementById('modalVerEstado').style.display = 'none';
+    }
+
+    /* AUDIO Y MICRÓFONO */
     function obtenerTipoAudioCompatible() {
       const tipos = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus', ''];
       for (const t of tipos) {
@@ -810,7 +1314,6 @@
       msgInput.disabled = false;
     }
 
-    /* MODO DE RESPALDO: Genera un tono musical solo si no hay micrófono físico */
     function crearStreamVirtualDeRespaldo() {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       contextoAudioRespaldo = new AudioCtx();
@@ -842,7 +1345,6 @@
       };
     }
 
-    /* GRABACIÓN CON MICRÓFONO REAL O MODO DE RESPALDO */
     async function toggleGrabacionAudio() {
       if (iniciandoGrabacion) return;
 
@@ -1069,6 +1571,7 @@
           return `
             <div class="msg ${m.tipo}">
               <div class="voice-bubble">
+                <div class="voice-icon">🎤</div>
                 <audio controls preload="metadata" src="${escapar(m.texto)}"></audio>
               </div>
               <div class="msg-meta"><span>${m.hora}</span>${m.tipo === 'sent' ? '<span class="ticks">✓✓</span>' : ''}</div>
@@ -1098,6 +1601,7 @@
     }
 
     if (typeof Peer !== 'undefined') iniciarRed(miNumero);
+    renderizarEstados();
     renderizarLista();
     renderizarChat();
   </script>

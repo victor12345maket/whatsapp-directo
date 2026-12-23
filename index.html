@@ -44,7 +44,6 @@
       overflow: hidden;
     }
 
-    /* EN COMPU: Dos columnas anchas estilo WhatsApp Web */
     .app-container {
       width: 100%;
       max-width: 1200px;
@@ -67,9 +66,7 @@
       min-width: 0;
     }
 
-    .sidebar {
-      border-right: 1px solid var(--border);
-    }
+    .sidebar { border-right: 1px solid var(--border); }
 
     .sidebar-header {
       background: var(--panel-bg);
@@ -183,7 +180,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Botón Flotante '+' */
     .fab-add {
       position: absolute;
       bottom: 20px;
@@ -206,7 +202,6 @@
 
     .fab-add:hover { background: #06cf9c; }
 
-    /* Panel Desplegable '+' */
     .add-drawer {
       position: absolute;
       bottom: 84px;
@@ -231,10 +226,7 @@
       font-weight: 600;
     }
 
-    .add-drawer-row {
-      display: flex;
-      gap: 8px;
-    }
+    .add-drawer-row { display: flex; gap: 8px; }
 
     .add-drawer-row input {
       flex: 1;
@@ -258,7 +250,6 @@
       cursor: pointer;
     }
 
-    /* Ventana de Chat */
     .chat-window {
       background: var(--chat-bg);
       background-image: radial-gradient(#182229 1px, transparent 1px);
@@ -439,7 +430,6 @@
       flex-shrink: 0;
     }
 
-    /* EN TELÉFONO: Pantalla completa móvil y navegación por pasos */
     @media (max-width: 768px) {
       .app-container {
         max-width: 100%;
@@ -459,7 +449,6 @@
 </head>
 <body>
   <div class="app-container">
-    <!-- Lista de Chats -->
     <aside class="screen sidebar" id="screenLista">
       <div class="sidebar-header">
         <h1>WhatsApp</h1>
@@ -481,7 +470,6 @@
 
       <div class="chat-list" id="chatList"></div>
 
-      <!-- Cuadro flotante al tocar '+' -->
       <div class="add-drawer" id="addDrawer">
         <div class="add-drawer-header">
           <span>Nuevo chat por número</span>
@@ -496,7 +484,6 @@
       <button class="fab-add" onclick="toggleAgregar()" title="Nuevo chat">+</button>
     </aside>
 
-    <!-- Ventana de Conversación -->
     <main class="screen chat-window mobile-hide" id="screenChat">
       <div class="chat-header">
         <div class="header-user">
@@ -529,7 +516,6 @@
     let conexiones = {};
     let colaPendiente = {};
 
-    // Variables para grabación real de micrófono
     let mediaRecorder = null;
     let audioChunks = [];
     let estaGrabando = false;
@@ -575,7 +561,12 @@
 
     function guardar() {
       try {
-        sessionStorage.setItem('wa_gh_chats', JSON.stringify(chats));
+        // Evita llenar sessionStorage con archivos de audio pesados
+        const chatsLigeros = chats.map(c => ({
+          ...c,
+          mensajes: c.mensajes.filter(m => !m.esAudio)
+        }));
+        sessionStorage.setItem('wa_gh_chats', JSON.stringify(chatsLigeros));
         sessionStorage.setItem('wa_gh_num', miNumero);
       } catch (e) {}
     }
@@ -772,27 +763,41 @@
       area.scrollTo({ top: area.scrollHeight, behavior: 'smooth' });
     }
 
-    /* GRABACIÓN REAL DE MICRÓFONO (CONECTADO O NO) */
+    function obtenerTipoAudioCompatible() {
+      const tipos = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus', ''];
+      for (const t of tipos) {
+        if (!t || (window.MediaRecorder && MediaRecorder.isTypeSupported(t))) return t;
+      }
+      return '';
+    }
+
+    /* GRABACIÓN COMPATIBLE CON CELULAR Y PC */
     async function toggleGrabacionAudio() {
       const micBtn = document.getElementById('micBtn');
       const msgInput = document.getElementById('msgInput');
 
       if (!estaGrabando) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          alert("Tu navegador no soporta grabación de audio o la página no está en HTTPS.");
+          return;
+        }
+
         try {
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          mediaRecorder = new MediaRecorder(stream);
+          const mimeType = obtenerTipoAudioCompatible();
+          mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
           audioChunks = [];
 
           mediaRecorder.ondataavailable = e => {
-            if (e.data.size > 0) audioChunks.push(e.data);
+            if (e.data && e.data.size > 0) audioChunks.push(e.data);
           };
 
           mediaRecorder.onstop = () => {
-            const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+            const tipoFinal = mediaRecorder.mimeType || 'audio/webm';
+            const audioBlob = new Blob(audioChunks, { type: tipoFinal });
             const reader = new FileReader();
             reader.onloadend = () => {
-              const base64Audio = reader.result;
-              procesarEnvio(base64Audio, true);
+              procesarEnvio(reader.result, true);
             };
             reader.readAsDataURL(audioBlob);
             stream.getTracks().forEach(track => track.stop());
@@ -802,10 +807,10 @@
           estaGrabando = true;
           micBtn.textContent = "⏹️";
           micBtn.classList.add('recording');
-          msgInput.placeholder = "🔴 Grabando audio... toca ⏹️ para enviar";
+          msgInput.placeholder = "🔴 Grabando... toca ⏹️ para enviar";
           msgInput.disabled = true;
         } catch (err) {
-          alert("No se pudo abrir el micrófono. Asegúrate de dar permiso y abrir la página desde GitHub Pages (HTTPS).");
+          alert("Error de micrófono (" + err.name + "): " + err.message + "\n\nTip: Si abriste el link desde WhatsApp, toca los 3 puntos y elige 'Abrir en Chrome'.");
         }
       } else {
         if (mediaRecorder && mediaRecorder.state !== 'inactive') {
@@ -847,7 +852,7 @@
         document.getElementById('activeStatus').textContent = "escribiendo...";
         setTimeout(() => {
           const respuestaBot = esAudio
-            ? "🤖 ¡Recibí tu nota de voz! Puedes reproducirla ahí arriba."
+            ? "🤖 ¡Recibí tu nota de voz! Dale play arriba para escucharla."
             : "Soy el bot de prueba 🤖. Toca '+' en la lista de chats para agregar a alguien y chatear en vivo.";
           chat.mensajes.push({
             texto: respuestaBot,

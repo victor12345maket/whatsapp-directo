@@ -364,7 +364,6 @@
       object-fit: cover;
     }
 
-    /* GALERÍA AMPLIA DE EMOJIS */
     .emoji-grid {
       display: grid;
       grid-template-columns: repeat(8, 1fr);
@@ -925,6 +924,7 @@
           </div>
         </div>
         <div style="display:flex; align-items:center; gap:2px;">
+          <button class="icon-btn" onclick="abrirModalFondoChat()" title="Fondo de este chat">🎨</button>
           <button class="icon-btn" id="btnEditarContacto" onclick="abrirEditarContacto()" title="Personalizar contacto (Privado)">✏️</button>
           <button class="icon-btn" id="btnBloquearChat" onclick="toggleBloquearChatActual()" title="Bloquear o desbloquear">🚫</button>
           <button class="icon-btn" onclick="vaciarChatActual()" title="Vaciar mensajes">🧹</button>
@@ -951,6 +951,33 @@
         <button class="send-btn" onclick="enviarMensaje()">➤</button>
       </div>
     </main>
+  </div>
+
+  <div class="modal-overlay" id="modalFondoChat">
+    <div class="story-creator-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="color:var(--accent);">🎨 Fondo de este chat</strong>
+        <button class="icon-btn" onclick="cerrarModalFondoChat()">✕</button>
+      </div>
+      <small style="color:var(--muted); font-size:0.78rem;">Elige un color o sube una foto (como el logo de la panadería) solo para este chat.</small>
+
+      <div class="color-dots" style="flex-wrap:wrap;">
+        <div class="color-dot" style="background:#0b141a;" onclick="aplicarFondoColorChat('#0b141a')" title="Oscuro original"></div>
+        <div class="color-dot" style="background:#003b30;" onclick="aplicarFondoColorChat('#003b30')" title="Verde bosque"></div>
+        <div class="color-dot" style="background:#172554;" onclick="aplicarFondoColorChat('#172554')" title="Azul noche"></div>
+        <div class="color-dot" style="background:#3b0764;" onclick="aplicarFondoColorChat('#3b0764')" title="Morado oscuro"></div>
+        <div class="color-dot" style="background:#450a0a;" onclick="aplicarFondoColorChat('#450a0a')" title="Vino tinto"></div>
+        <div class="color-dot" style="background:#422006;" onclick="aplicarFondoColorChat('#422006')" title="Café panadería"></div>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:4px;">
+        <label class="btn-primary" style="flex:1; text-align:center; cursor:pointer;">
+          📷 Subir foto de fondo
+          <input type="file" id="chatBgFotoInput" accept="image/*" style="display:none;" onchange="subirFotoFondoChat(event)">
+        </label>
+        <button class="btn-secondary" onclick="restaurarFondoDefaultChat()">Restaurar</button>
+      </div>
+    </div>
   </div>
 
   <div class="modal-overlay" id="modalEditarContacto">
@@ -1050,7 +1077,7 @@
       <div class="story-tap-right" onclick="siguienteEstadoVisor()"></div>
     </div>
   </div>
-   <script>
+ <script>
     const PREFIJO = "victor12345maket-wa-";
     let peer = null;
     let conexiones = {};
@@ -1215,8 +1242,10 @@
       esBot: true,
       enLinea: true,
       bloqueado: false,
+      fondoColor: "",
+      fondoFoto: "",
       mensajes: [
-        { texto: "¡Hola! Tu número fijo es " + miNumero + ". Toca '+' para agregar contactos con 32 emojis o foto real, o usa 🚫 y 🗑️ arriba para bloquear o borrar chats.", tipo: "received", hora: "10:00", esAudio: false }
+        { texto: "¡Hola! Tu número fijo es " + miNumero + ". Toca 🎨 arriba para poner una foto o color de fondo en cualquier chat.", tipo: "received", hora: "10:00", esAudio: false }
       ]
     };
 
@@ -1300,6 +1329,64 @@
       const previo = estado.textContent;
       estado.textContent = "📋 ¡Copiado!";
       setTimeout(() => { estado.textContent = previo; }, 1500);
+    }
+
+    /* FONDO PERSONALIZADO POR CHAT (COLOR O FOTO REAL) */
+    function abrirModalFondoChat() {
+      document.getElementById('chatBgFotoInput').value = "";
+      document.getElementById('modalFondoChat').style.display = 'flex';
+    }
+
+    function cerrarModalFondoChat() {
+      document.getElementById('modalFondoChat').style.display = 'none';
+    }
+
+    function aplicarFondoColorChat(color) {
+      const chat = chats.find(c => c.id === chatActivoId);
+      if (!chat) return;
+      chat.fondoColor = color;
+      chat.fondoFoto = "";
+      guardar();
+      renderizarChat();
+      cerrarModalFondoChat();
+    }
+
+    function subirFotoFondoChat(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const chat = chats.find(c => c.id === chatActivoId);
+      if (!chat) return;
+
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = 720;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          chat.fondoFoto = canvas.toDataURL('image/jpeg', 0.72);
+          chat.fondoColor = "";
+          guardar();
+          renderizarChat();
+          cerrarModalFondoChat();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function restaurarFondoDefaultChat() {
+      const chat = chats.find(c => c.id === chatActivoId);
+      if (!chat) return;
+      chat.fondoFoto = "";
+      chat.fondoColor = "";
+      guardar();
+      renderizarChat();
+      cerrarModalFondoChat();
     }
 
     /* GESTIÓN DE AVATAR / FOTO AL AGREGAR O EDITAR CONTACTO */
@@ -1602,6 +1689,8 @@
           esBot: false,
           enLinea: estaEnLinea,
           bloqueado: false,
+          fondoColor: "",
+          fondoFoto: "",
           mensajes: []
         };
         chats.unshift(chat);
@@ -2183,7 +2272,7 @@
         setTimeout(() => {
           const respuestaBot = esAudio
             ? "🤖 ¡Recibí tu nota de voz! Dale play arriba para escucharla."
-            : "Soy el bot de prueba 🤖. Puedes personalizar mi foto con cualquiera de los 32 emojis o una foto real tocando '✏️' arriba.";
+            : "Soy el bot de prueba 🤖. Puedes cambiar el fondo de este chat tocando 🎨 arriba.";
           chat.mensajes.push({
             texto: respuestaBot,
             tipo: "received",
@@ -2286,6 +2375,22 @@
     function renderizarChat() {
       const chat = chats.find(c => c.id === chatActivoId);
       if (!chat) return;
+
+      // Aplicar fondo personalizado (foto o color) a la ventana del chat
+      const winEl = document.getElementById('screenChat');
+      if (chat.fondoFoto && chat.fondoFoto.startsWith('data:image/')) {
+        winEl.style.backgroundColor = '#0b141a';
+        winEl.style.backgroundImage = `linear-gradient(rgba(11, 20, 26, 0.55), rgba(11, 20, 26, 0.55)), url("${chat.fondoFoto}")`;
+        winEl.style.backgroundSize = 'cover';
+        winEl.style.backgroundPosition = 'center';
+      } else if (chat.fondoColor) {
+        winEl.style.backgroundImage = 'none';
+        winEl.style.backgroundColor = chat.fondoColor;
+      } else {
+        winEl.style.backgroundColor = 'var(--chat-bg)';
+        winEl.style.backgroundImage = 'radial-gradient(#182229 1px, transparent 1px)';
+        winEl.style.backgroundSize = '20px 20px';
+      }
 
       document.getElementById('activeAvatar').innerHTML = renderizarAvatarHTML(chat);
       document.getElementById('activeName').textContent = chat.nombre;

@@ -48,6 +48,7 @@
       width: 100%;
       max-width: 1200px;
       height: 94dvh;
+      min-height: 0;
       background: var(--bg-dark);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -60,10 +61,12 @@
     .screen {
       width: 100%;
       height: 100%;
+      min-height: 0;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       position: relative;
-      min-width: 0;
+      overflow: hidden;
     }
 
     .sidebar { border-right: 1px solid var(--border); }
@@ -128,7 +131,7 @@
       gap: 4px;
       cursor: pointer;
       flex-shrink: 0;
-      width: 58px;
+      width: 60px;
     }
 
     .story-ring {
@@ -136,11 +139,16 @@
       height: 48px;
       border-radius: 50%;
       padding: 2px;
-      border: 2px solid var(--accent);
+      border: 2.5px solid var(--accent);
       display: flex;
       align-items: center;
       justify-content: center;
       position: relative;
+      transition: border-color 0.2s;
+    }
+
+    .story-ring.seen {
+      border-color: #64748b;
     }
 
     .story-ring.no-story {
@@ -188,7 +196,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 58px;
+      max-width: 60px;
     }
 
     .search-box {
@@ -210,6 +218,7 @@
 
     .chat-list {
       flex: 1;
+      min-height: 0;
       overflow-y: auto;
       padding-bottom: 85px;
     }
@@ -379,15 +388,21 @@
 
     .icon-btn:hover { background: #2a3942; color: var(--text); }
 
+    /* ÁREA DE MENSAJES CON SCROLL GARANTIZADO AL 100% ZOOM */
     .messages-area {
       flex: 1;
+      min-height: 0;
       padding: 18px;
       overflow-y: auto;
+      overflow-x: hidden;
       display: flex;
       flex-direction: column;
       gap: 8px;
       scroll-behavior: smooth;
     }
+
+    .messages-area::-webkit-scrollbar { width: 6px; }
+    .messages-area::-webkit-scrollbar-thumb { background: #374248; border-radius: 4px; }
 
     .msg {
       max-width: 72%;
@@ -396,6 +411,7 @@
       font-size: 0.94rem;
       line-height: 1.4;
       word-wrap: break-word;
+      flex-shrink: 0;
     }
 
     .msg.sent { align-self: flex-end; background: var(--green-msg); border-top-right-radius: 2px; }
@@ -442,13 +458,8 @@
       opacity: 0.92;
     }
 
-    .msg.sent .voice-bubble audio {
-      background: #00473a;
-    }
-
-    .msg.received .voice-bubble audio {
-      background: #182229;
-    }
+    .msg.sent .voice-bubble audio { background: #00473a; }
+    .msg.received .voice-bubble audio { background: #182229; }
 
     .msg-meta {
       display: flex;
@@ -836,6 +847,7 @@
     let peer = null;
     let conexiones = {};
     let colaPendiente = {};
+    let reintentoTimeout = null;
 
     let mediaRecorder = null;
     let audioChunks = [];
@@ -843,7 +855,6 @@
     let iniciandoGrabacion = false;
     let contextoAudioRespaldo = null;
 
-    // Variables de Estados
     let colorEstadoActual = "#005c4b";
     let imagenEstadoBase64 = "";
     let timerEstado = null;
@@ -854,10 +865,10 @@
 
     let miNumero = "";
     try {
-      miNumero = sessionStorage.getItem('wa_gh_num') || "";
+      miNumero = localStorage.getItem('wa_gh_num') || sessionStorage.getItem('wa_gh_num') || "";
       if (!miNumero) {
         miNumero = generarNumeroUnico();
-        sessionStorage.setItem('wa_gh_num', miNumero);
+        localStorage.setItem('wa_gh_num', miNumero);
       }
     } catch (e) {
       miNumero = generarNumeroUnico();
@@ -873,29 +884,38 @@
       esBot: true,
       enLinea: true,
       mensajes: [
-        { texto: "¡Hola! Tu número único es " + miNumero + ". Toca '+' para agregar el número de alguien y hablar en vivo.", tipo: "received", hora: "10:00", esAudio: false }
+        { texto: "¡Hola! Tu número fijo es " + miNumero + ". Toca '+' para agregar el número de alguien y hablar en vivo.", tipo: "received", hora: "10:00", esAudio: false }
       ]
     };
 
     let chats = [];
     try {
-      const guardado = sessionStorage.getItem('wa_gh_chats');
+      const guardado = localStorage.getItem('wa_gh_chats') || sessionStorage.getItem('wa_gh_chats');
       chats = guardado ? JSON.parse(guardado) : [botDefault];
     } catch (e) {
       chats = [botDefault];
     }
 
-    let estados = [
-      {
-        numero: "bot",
-        nombre: "Bot de Prueba",
-        avatar: "🤖",
-        texto: "¡Bienvenido a WhatsApp Directo! 🎉 Toca tu círculo arriba para subir tu propio estado.",
-        imagen: "",
-        color: "#005c4b",
-        hora: "Hoy"
+    const estadoBotDefault = {
+      numero: "bot",
+      nombre: "Bot de Prueba",
+      avatar: "🤖",
+      texto: "¡Bienvenido a WhatsApp Directo! 🎉 Toca tu círculo arriba para subir tu propio estado.",
+      imagen: "",
+      color: "#005c4b",
+      hora: "Hoy",
+      visto: false
+    };
+
+    let estados = [estadoBotDefault];
+    try {
+      const miEstadoGuardado = localStorage.getItem('wa_gh_mi_estado');
+      if (miEstadoGuardado) {
+        const parsed = JSON.parse(miEstadoGuardado);
+        parsed.numero = miNumero;
+        estados.unshift(parsed);
       }
-    ];
+    } catch (e) {}
 
     let chatActivoId = chats[0].id;
 
@@ -905,8 +925,8 @@
           ...c,
           mensajes: c.mensajes.filter(m => !m.esAudio)
         }));
-        sessionStorage.setItem('wa_gh_chats', JSON.stringify(chatsLigeros));
-        sessionStorage.setItem('wa_gh_num', miNumero);
+        localStorage.setItem('wa_gh_chats', JSON.stringify(chatsLigeros));
+        localStorage.setItem('wa_gh_num', miNumero);
       } catch (e) {}
     }
 
@@ -957,7 +977,14 @@
       if (e.key === 'Escape') cerrarAgregar();
     });
 
+    window.addEventListener('beforeunload', () => {
+      if (peer) {
+        try { peer.destroy(); } catch (e) {}
+      }
+    });
+
     function iniciarRed(num) {
+      clearTimeout(reintentoTimeout);
       const estado = document.getElementById('estadoRed');
       if (typeof Peer === 'undefined') {
         estado.textContent = "⏳ Cargando red...";
@@ -971,27 +998,26 @@
       peer = new Peer(PREFIJO + num);
 
       peer.on('open', () => {
-        estado.textContent = "🟢 En línea";
+        estado.textContent = "🟢 Conectado";
         estado.style.color = "#34d399";
         chats.forEach(c => { if (!c.esBot) enlazarContacto(c.numero); });
       });
 
       peer.on('disconnected', () => {
-        estado.textContent = "🟡 Reconectando...";
+        estado.textContent = "⏳ Conectando...";
         estado.style.color = "#fbbf24";
         try {
           peer.reconnect();
         } catch (e) {
-          setTimeout(() => iniciarRed(miNumero), 2000);
+          reintentoTimeout = setTimeout(() => iniciarRed(miNumero), 2000);
         }
       });
 
       peer.on('error', err => {
         if (err.type === 'unavailable-id') {
-          miNumero = generarNumeroUnico();
-          document.getElementById('miNumeroInput').value = miNumero;
-          guardar();
-          iniciarRed(miNumero);
+          estado.textContent = "⏳ Conectando...";
+          estado.style.color = "#fbbf24";
+          reintentoTimeout = setTimeout(() => iniciarRed(miNumero), 2500);
         } else if (err.type === 'peer-unavailable') {
           const destino = err.message.replace('Could not connect to peer ' + PREFIJO, '');
           actualizarEstadoChat(destino, false);
@@ -1009,9 +1035,9 @@
             }
           }
         } else if (err.type === 'network' || err.type === 'server-error') {
-          estado.textContent = "🔴 Sin red, reintentando...";
-          estado.style.color = "#ef4444";
-          setTimeout(() => iniciarRed(miNumero), 3000);
+          estado.textContent = "⏳ Conectando...";
+          estado.style.color = "#fbbf24";
+          reintentoTimeout = setTimeout(() => iniciarRed(miNumero), 3000);
         }
       });
 
@@ -1046,7 +1072,10 @@
         conexiones[numero] = conn;
         actualizarEstadoChat(numero, true);
 
-        // Enviar mi estado actual si tengo uno publicado
+        // 1. Pide automáticamente el estado actual del otro contacto
+        conn.send({ tipoPaquete: 'solicitar_estado' });
+
+        // 2. Envía tu propio estado si tienes uno publicado
         const miEstado = estados.find(e => e.numero === miNumero);
         if (miEstado) {
           conn.send({ tipoPaquete: 'estado', estado: miEstado });
@@ -1061,17 +1090,28 @@
       conn.on('data', data => {
         if (!data) return;
 
-        // Si es un estado compartido por el contacto
+        // Si el otro contacto pide tu estado, se lo envías al instante
+        if (data.tipoPaquete === 'solicitar_estado') {
+          const miEstado = estados.find(e => e.numero === miNumero);
+          if (miEstado && conn.open) {
+            conn.send({ tipoPaquete: 'estado', estado: miEstado });
+          }
+          return;
+        }
+
+        // Si recibes el estado de otro contacto, lo guardas y lo muestras arriba
         if (data.tipoPaquete === 'estado' && data.estado) {
+          const chatContacto = obtenerOCrearChat(numero, true);
           estados = estados.filter(e => e.numero !== numero);
           estados.push({
             numero: numero,
-            nombre: "Usuario " + numero,
-            avatar: "👤",
+            nombre: chatContacto.nombre,
+            avatar: chatContacto.avatar,
             texto: data.estado.texto || "",
             imagen: data.estado.imagen || "",
             color: data.estado.color || "#005c4b",
-            hora: data.estado.hora || horaActual()
+            hora: data.estado.hora || horaActual(),
+            visto: false
           });
           renderizarEstados();
           return;
@@ -1109,6 +1149,7 @@
       if (!peer || !peer.open) return;
       if (conexiones[numero] && conexiones[numero].open) {
         actualizarEstadoChat(numero, true);
+        conexiones[numero].send({ tipoPaquete: 'solicitar_estado' });
         return;
       }
       const conn = peer.connect(PREFIJO + numero);
@@ -1131,8 +1172,12 @@
     function cambiarMiNumero() {
       const limpio = document.getElementById('miNumeroInput').value.replace(/\D/g, '');
       if (limpio.length < 3) return;
+      const anterior = miNumero;
       miNumero = limpio;
+      const miEst = estados.find(e => e.numero === anterior);
+      if (miEst) miEst.numero = miNumero;
       guardar();
+      renderizarEstados();
       iniciarRed(miNumero);
     }
 
@@ -1141,7 +1186,7 @@
       const area = document.getElementById('messagesArea');
       const btn = document.getElementById('scrollDownBtn');
       const distanciaAlFondo = area.scrollHeight - area.scrollTop - area.clientHeight;
-      btn.style.display = distanciaAlFondo > 90 ? 'flex' : 'none';
+      btn.style.display = distanciaAlFondo > 70 ? 'flex' : 'none';
     }
 
     function bajarAlFinal() {
@@ -1158,7 +1203,7 @@
 
       let html = `
         <div class="story-item" onclick="${miEstado ? `verEstado('${miNumero}')` : 'abrirCreadorEstado()'}">
-          <div class="story-ring ${miEstado ? '' : 'no-story'}">
+          <div class="story-ring ${miEstado ? (miEstado.visto ? 'seen' : '') : 'no-story'}">
             <div class="story-avatar">
               ${miEstado && miEstado.imagen ? `<img src="${escapar(miEstado.imagen)}">` : '😎'}
             </div>
@@ -1170,7 +1215,7 @@
 
       html += otrosEstados.map(st => `
         <div class="story-item" onclick="verEstado('${escapar(st.numero)}')">
-          <div class="story-ring">
+          <div class="story-ring ${st.visto ? 'seen' : ''}">
             <div class="story-avatar">
               ${st.imagen ? `<img src="${escapar(st.imagen)}">` : st.avatar}
             </div>
@@ -1214,17 +1259,16 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = e => {
-        // Comprimir imagen para enviarla rápido por PeerJS
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
-          const maxW = 600;
+          const maxW = 550;
           const scale = Math.min(1, maxW / img.width);
           canvas.width = img.width * scale;
           canvas.height = img.height * scale;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          imagenEstadoBase64 = canvas.toDataURL('image/jpeg', 0.75);
+          imagenEstadoBase64 = canvas.toDataURL('image/jpeg', 0.72);
           actualizarVistaPreviaEstado();
         };
         img.src = e.target.result;
@@ -1243,15 +1287,17 @@
         texto: texto,
         imagen: imagenEstadoBase64,
         color: colorEstadoActual,
-        hora: horaActual()
+        hora: horaActual(),
+        visto: false
       };
 
       estados = estados.filter(e => e.numero !== miNumero);
       estados.unshift(nuevoEstado);
+      try { localStorage.setItem('wa_gh_mi_estado', JSON.stringify(nuevoEstado)); } catch (e) {}
+
       renderizarEstados();
       cerrarCreadorEstado();
 
-      // Compartir con todos los contactos en línea
       Object.values(conexiones).forEach(conn => {
         if (conn && conn.open) {
           conn.send({ tipoPaquete: 'estado', estado: nuevoEstado });
@@ -1262,6 +1308,9 @@
     function verEstado(numero) {
       const st = estados.find(e => e.numero === numero);
       if (!st) return;
+
+      st.visto = true;
+      renderizarEstados();
 
       document.getElementById('viewerAvatar').textContent = st.avatar;
       document.getElementById('viewerName').textContent = st.nombre;

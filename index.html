@@ -332,6 +332,7 @@
         <div class="color-dot" style="background:#b45309;" onclick="cambiarColorEstado('#b45309')"></div>
       </div>
       <input type="text" id="storyTextInput" class="drawer-input" placeholder="Texto de tu estado..." maxlength="120" oninput="actualizarVistaPreviaEstado()">
+            <input type="url" id="storyLinkInput" class="drawer-input" placeholder="🔗 Enlace opcional (Ej: https://youtube.com)" oninput="actualizarVistaPreviaEstado()">
       <div style="display:flex; gap:8px; justify-content:space-between;">
         <label class="btn-secondary" style="flex:1; padding:10px;">
           📷 Elegir Foto
@@ -839,19 +840,21 @@
           return;
         }
 
-        if (data.tipoPaquete === 'lista_estados' && Array.isArray(data.estados)) {
+                     if (data.tipoPaquete === 'lista_estados' && Array.isArray(data.estados)) {
           const chatContacto = obtenerOCrearChat(numero, true);
           estados = estados.filter(e => e.numero !== numero);
           data.estados.forEach(st => {
             estados.push({
               id: st.id || ("st-" + numero + "-" + Math.random()), numero: numero, nombre: chatContacto.nombre,
               avatar: chatContacto.avatar, foto: chatContacto.foto || "", texto: st.texto || "",
-              imagen: st.imagen || "", color: st.color || "#005c4b", hora: st.hora || horaActual(), visto: false
+              imagen: st.imagen || "", enlace: st.enlace || "", color: st.color || "#005c4b", hora: st.hora || horaActual(), visto: false
             });
           });
           renderizarEstados();
           return;
         }
+
+
 
         if (typeof data.texto !== 'string') return;
         const chat = obtenerOCrearChat(numero, true);
@@ -991,9 +994,10 @@
       Object.values(conexiones).forEach(conn => enviarMisEstadosAConexion(conn));
     }
 
-    function abrirCreadorEstado() {
+     function abrirCreadorEstado() {
       imagenEstadoBase64 = "";
       document.getElementById('storyTextInput').value = "";
+      document.getElementById('storyLinkInput').value = "";
       document.getElementById('storyFileInput').value = "";
       cambiarColorEstado("#005c4b"); actualizarVistaPreviaEstado();
       document.getElementById('modalCrearEstado').style.display = 'flex';
@@ -1003,8 +1007,16 @@
 
     function actualizarVistaPreviaEstado() {
       const texto = document.getElementById('storyTextInput').value.trim();
-      document.getElementById('storyPreviewCard').innerHTML = `${imagenEstadoBase64 ? `<img src="${imagenEstadoBase64}">` : ''}<span>${escapar(texto || (imagenEstadoBase64 ? '' : 'Escribe algo o sube una foto...'))}</span>`;
+      const enlace = document.getElementById('storyLinkInput').value.trim();
+      document.getElementById('storyPreviewCard').innerHTML = `
+        ${imagenEstadoBase64 ? `<img src="${imagenEstadoBase64}">` : ''}
+        <div style="position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; gap:8px;">
+          <span>${escapar(texto || (imagenEstadoBase64 || enlace ? '' : 'Escribe algo o sube una foto...'))}</span>
+          ${enlace ? `<span style="background:rgba(0,168,132,0.9); color:#0b141a; font-size:0.78rem; padding:4px 10px; border-radius:999px; font-weight:700;">🔗 ${escapar(enlace.slice(0, 32))}</span>` : ''}
+        </div>
+      `;
     }
+   
 
     function cargarFotoEstado(event) {
       const file = event.target.files[0];
@@ -1025,13 +1037,34 @@
       reader.readAsDataURL(file);
     }
 
+       function normalizarEnlaceEstado(raw) {
+      const limpio = (raw || "").trim();
+      if (!limpio) return "";
+      if (/^https?:\/\//i.test(limpio)) return limpio;
+      if (limpio.includes(".")) return "https://" + limpio;
+      return "";
+    }
+
+        function normalizarEnlaceEstado(raw) {
+      const limpio = (raw || "").trim();
+      if (!limpio) return "";
+      if (/^https?:\/\//i.test(limpio)) return limpio;
+      if (limpio.includes(".")) return "https://" + limpio;
+      return "";
+    }
+
     function publicarEstado() {
       const texto = document.getElementById('storyTextInput').value.trim();
-      if (!texto && !imagenEstadoBase64) return;
-      estados.unshift({ id: "st-" + miNumero + "-" + Date.now(), numero: miNumero, nombre: "Mi estado", avatar: "😎", foto: "", texto: texto, imagen: imagenEstadoBase64, color: colorEstadoActual, hora: horaActual(), visto: false });
+      const enlace = normalizarEnlaceEstado(document.getElementById('storyLinkInput').value);
+      if (!texto && !imagenEstadoBase64 && !enlace) return;
+      estados.unshift({
+        id: "st-" + miNumero + "-" + Date.now(), numero: miNumero, nombre: "Mi estado", avatar: "😎", foto: "",
+        texto: texto, imagen: imagenEstadoBase64, enlace: enlace, color: colorEstadoActual, hora: horaActual(), visto: false
+      });
       guardarMisEstados(); renderizarEstados(); cerrarCreadorEstado();
       Object.values(conexiones).forEach(conn => enviarMisEstadosAConexion(conn));
     }
+
 
     function verEstadosDeUsuario(numero, indiceInicial = 0) {
       listaVisorActual = estados.filter(e => e.numero === numero);
@@ -1054,10 +1087,19 @@
       document.getElementById('viewerDeleteBtn').style.display = st.numero === miNumero ? 'inline-block' : 'none';
 
       document.getElementById('storyProgressContainer').innerHTML = listaVisorActual.map((_, idx) => `<div class="story-progress-segment"><div class="story-progress-fill" id="progFill-${idx}" style="width:${idx < indiceVisorActual ? '100%' : '0%'};"></div></div>`).join('');
-
       const content = document.getElementById('viewerContent');
       content.style.background = st.imagen ? '#0b141a' : st.color;
-      content.innerHTML = `${st.imagen ? `<img src="${escapar(st.imagen)}">` : ''}${st.texto ? `<div style="${st.imagen ? 'position:absolute; bottom:24px; left:16px; right:16px; background:rgba(0,0,0,0.65); padding:10px; border-radius:10px; font-size:1rem;' : ''}">${escapar(st.texto)}</div>` : ''}`;
+      const botonEnlaceHtml = (st.enlace && /^https?:\/\//i.test(st.enlace))
+        ? `<a href="${escapar(st.enlace)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation(); clearInterval(timerEstado);" style="position:relative; z-index:10; margin-top:14px; display:inline-flex; align-items:center; gap:6px; background:#00a884; color:#0b141a; text-decoration:none; padding:9px 16px; border-radius:999px; font-size:0.9rem; font-weight:800; box-shadow:0 4px 14px rgba(0,0,0,0.6);">🔗 Abrir enlace ↗</a>`
+        : '';
+      content.innerHTML = `
+        <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; height:100%;">
+          ${st.imagen ? `<img src="${escapar(st.imagen)}" style="max-height:${st.enlace ? '68%' : '85%'};">` : ''}
+          ${st.texto ? `<div style="${st.imagen ? 'margin-top:10px; background:rgba(0,0,0,0.65); padding:10px 14px; border-radius:10px; font-size:1rem;' : ''}">${escapar(st.texto)}</div>` : ''}
+          ${botonEnlaceHtml}
+        </div>
+      `;
+
 
       clearInterval(timerEstado);
       let progreso = 0;

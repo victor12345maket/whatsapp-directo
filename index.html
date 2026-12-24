@@ -869,9 +869,8 @@
       <div class="my-id-bar">
         <span>📱 Tu número:</span>
         <div style="display:flex; gap:3px; align-items:center;">
-          <input type="text" id="miNumeroInput" maxlength="12">
+                  <input type="text" id="miNumeroInput" readonly title="Tu número único fijo">
           <button class="icon-btn" onclick="copiarMiNumero()" title="Copiar">📋</button>
-          <button class="icon-btn" onclick="cambiarMiNumero()" title="Guardar">✓</button>
         </div>
       </div>
 
@@ -952,24 +951,21 @@
       </div>
     </main>
   </div>
-
   <div class="modal-overlay" id="modalFondoChat">
     <div class="story-creator-box">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong style="color:var(--accent);">🎨 Fondo de este chat</strong>
+        <strong style="color:var(--accent);">🎨 Tema y diseño del chat</strong>
         <button class="icon-btn" onclick="cerrarModalFondoChat()">✕</button>
       </div>
-      <small style="color:var(--muted); font-size:0.78rem;">Elige un color o sube una foto (como el logo de la panadería) solo para este chat.</small>
-
-      <div class="color-dots" style="flex-wrap:wrap;">
-        <div class="color-dot" style="background:#0b141a;" onclick="aplicarFondoColorChat('#0b141a')" title="Oscuro original"></div>
-        <div class="color-dot" style="background:#003b30;" onclick="aplicarFondoColorChat('#003b30')" title="Verde bosque"></div>
-        <div class="color-dot" style="background:#172554;" onclick="aplicarFondoColorChat('#172554')" title="Azul noche"></div>
-        <div class="color-dot" style="background:#3b0764;" onclick="aplicarFondoColorChat('#3b0764')" title="Morado oscuro"></div>
-        <div class="color-dot" style="background:#450a0a;" onclick="aplicarFondoColorChat('#450a0a')" title="Vino tinto"></div>
-        <div class="color-dot" style="background:#422006;" onclick="aplicarFondoColorChat('#422006')" title="Café panadería"></div>
+      <small style="color:var(--muted); font-size:0.78rem;">Cada tema cambia el diseño del fondo y el color de los mensajes.</small>
+      <div class="color-dots" style="flex-wrap:wrap; gap:10px;">
+        <div class="color-dot" style="background:linear-gradient(135deg,#0b141a,#005c4b);" onclick="aplicarTemaChat('default')" title="Clásico WhatsApp"></div>
+        <div class="color-dot" style="background:linear-gradient(135deg,#052e26,#047857);" onclick="aplicarTemaChat('bosque')" title="Bosque Esmeralda"></div>
+        <div class="color-dot" style="background:linear-gradient(135deg,#0c1e3e,#1d4ed8);" onclick="aplicarTemaChat('oceano')" title="Océano Azul"></div>
+        <div class="color-dot" style="background:linear-gradient(135deg,#240a3d,#7e22ce);" onclick="aplicarTemaChat('morado')" title="Nexo Morado"></div>
+        <div class="color-dot" style="background:linear-gradient(135deg,#3b0a14,#be123c);" onclick="aplicarTemaChat('vino')" title="Vino Carmesí"></div>
+        <div class="color-dot" style="background:linear-gradient(135deg,#2e1607,#b45309);" onclick="aplicarTemaChat('panaderia')" title="Café Dorado"></div>
       </div>
-
       <div style="display:flex; gap:8px; margin-top:4px;">
         <label class="btn-primary" style="flex:1; text-align:center; cursor:pointer;">
           📷 Subir foto de fondo
@@ -979,7 +975,6 @@
       </div>
     </div>
   </div>
-
   <div class="modal-overlay" id="modalEditarContacto">
     <div class="story-creator-box">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -1341,41 +1336,20 @@
     function cerrarModalFondoChat() {
       document.getElementById('modalFondoChat').style.display = 'none';
     }
-    function aplicarFondoColorChat(color) {
-      const chat = chats.find(c => c.id === chatActivoId);
-      if (!chat) return;
-      chat.fondoColor = color;
-      chat.fondoFoto = "";
-      guardar(); renderizarChat(); cerrarModalFondoChat();
-    }
-    function subirFotoFondoChat(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const chat = chats.find(c => c.id === chatActivoId);
-      if (!chat) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const scale = Math.min(1, 720 / img.width);
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
-          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          chat.fondoFoto = canvas.toDataURL('image/jpeg', 0.72);
-          chat.fondoColor = "";
-          guardar(); renderizarChat(); cerrarModalFondoChat();
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-    function restaurarFondoDefaultChat() {
-      const chat = chats.find(c => c.id === chatActivoId);
-      if (!chat) return;
-      chat.fondoFoto = ""; chat.fondoColor = "";
-      guardar(); renderizarChat(); cerrarModalFondoChat();
-    }
+        const winEl = document.getElementById('screenChat');
+      const temaObj = TEMAS_CHAT[chat.tema] || TEMAS_CHAT.default;
+      winEl.style.setProperty('--green-msg', temaObj.sentBg);
+      winEl.style.setProperty('--gray-msg', temaObj.recvBg);
+
+      if (chat.fondoFoto && chat.fondoFoto.startsWith('data:image/')) {
+        winEl.style.backgroundColor = '#0b141a';
+        winEl.style.backgroundImage = `linear-gradient(rgba(11, 20, 26, 0.55), rgba(11, 20, 26, 0.55)), url("${chat.fondoFoto}")`;
+        winEl.style.backgroundSize = 'cover'; winEl.style.backgroundPosition = 'center';
+      } else {
+        winEl.style.backgroundColor = temaObj.bgColor;
+        winEl.style.backgroundImage = temaObj.bgImage;
+        winEl.style.backgroundSize = temaObj.bgSize;
+      }
 
     /* GESTIÓN DE AVATAR / FOTO AL AGREGAR O EDITAR CONTACTO */
     function actualizarPreviewPerfil(modo) {

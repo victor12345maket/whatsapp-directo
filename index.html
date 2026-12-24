@@ -1647,15 +1647,18 @@
           actualizarEstadoChat(destino, false);
           if (colaPendiente[destino] && colaPendiente[destino].length > 0) {
             colaPendiente[destino] = [];
-            const chat = chats.find(c => c.numero === destino);
-            if (chat) {
-              chat.mensajes.push({
-                texto: "⚪ Este usuario no está usando la app ahora mismo (desconectado).",
-                tipo: "system",
-                hora: horaActual()
-              });
-              guardar();
-              if (chatActivoId === chat.id) renderizarChat();
+           if (err.type === 'unavailable-id') {
+          estado.textContent = "⏳ Conectando...";
+          estado.style.color = "#fbbf24";
+          reintentoTimeout = setTimeout(() => iniciarRed(miNumero), 2500);
+        } else  {
+          const destino = err.message.replace('Could not connect to peer ' + PREFIJO, '');
+          actualizarEstadoChat(destino, false);
+          if (colaPendiente[destino] && colaPendiente[destino].length > 0) {
+            colaPendiente[destino] = [];
+          
+            }
+          }
             }
           }
         } else if (err.type === 'network' || err.type === 'server-error') {
@@ -1705,6 +1708,31 @@
       const misEstados = estados.filter(e => e.numero === miNumero);
       conn.send({ tipoPaquete: 'lista_estados', estados: misEstados });
     }
+       function notificarLecturaSiCorresponde(chat) {
+      if (!chat || chat.esBot || chat.bloqueado) return;
+      const appVisible = !document.hidden;
+      const enMobileOculto = document.getElementById('screenChat').classList.contains('mobile-hide');
+      if (chatActivoId === chat.id && appVisible && !enMobileOculto) {
+        let huboNuevos = false;
+        chat.mensajes.forEach(m => {
+          if (m.tipo === 'received' && !m.leidoPorMi) {
+            m.leidoPorMi = true;
+            huboNuevos = true;
+          }
+        });
+        const conn = conexiones[chat.numero];
+        if (conn && conn.open && (huboNuevos || chat.mensajes.some(m => m.tipo === 'received'))) {
+          try { conn.send({ tipoPaquete: 'marcar_leido' }); } catch (e) {}
+        }
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        const chat = chats.find(c => c.id === chatActivoId);
+        if (chat) notificarLecturaSiCorresponde(chat);
+      }
+    });
 
     function escucharConexion(conn, numero) {
       conn.on('open', () => {
@@ -1723,6 +1751,8 @@
           colaPendiente[numero].forEach(paquete => conn.send(paquete));
           colaPendiente[numero] = [];
         }
+
+        if (chatCheck) notificarLecturaSiCorresponde(chatCheck);
       });
 
       conn.on('data', data => {
@@ -1733,6 +1763,35 @@
 
         if (data.tipoPaquete === 'solicitar_estado') {
           enviarMisEstadosAConexion(conn);
+          return;
+        }
+
+        // Acuse de entregado (doble check gris ✓✓)
+        if (data.tipoPaquete === 'confirmar_entrega') {
+          const chat = chats.find(c => c.numero === numero);
+          if (chat) {
+            chat.mensajes.forEach(m => {
+              if (m.tipo === 'sent' && !m.entregado) m.entregado = true;
+            });
+            guardar();
+            if (chatActivoId === chat.id) renderizarChat();
+          }
+          return;
+        }
+
+        // Acuse de lectura real (doble check azul ✓✓ cuando abre el chat)
+        if (data.tipoPaquete === 'marcar_leido') {
+          const chat = chats.find(c => c.numero === numero);
+          if (chat) {
+            chat.mensajes.forEach(m => {
+              if (m.tipo === 'sent') {
+                m.entregado = true;
+                m.leido = true;
+              }
+            });
+            guardar();
+            if (chatActivoId === chat.id) renderizarChat();
+          }
           return;
         }
 
@@ -1761,12 +1820,26 @@
         const chat = obtenerOCrearChat(numero, true);
         chat.enLinea = true;
         const esAudio = Boolean(data.esAudio);
+
+        const appVisible = !document.hidden;
+        const enMobileOculto = document.getElementById('screenChat').classList.contains('mobile-hide');
+        const loEstoyLeyendoAhora = (chatActivoId === chat.id && appVisible && !enMobileOculto);
+
         chat.mensajes.push({
           texto: data.texto,
           tipo: "received",
           hora: horaActual(),
-          esAudio: esAudio
+          esAudio: esAudio,
+          leidoPorMi: loEstoyLeyendoAhora
         });
+
+        // Confirmar entrega siempre, y lectura solo si el chat está abierto y visible
+        try {
+          conn.send({ tipoPaquete: 'confirmar_entrega' });
+          if (loEstoyLeyendoAhora) {
+            conn.send({ tipoPaquete: 'marcar_leido' });
+          }
+        } catch (e) {}
 
         lanzarNotificacionSistema(chat, data.texto, esAudio);
 
@@ -2255,12 +2328,16 @@
       const chat = chats.find(c => c.id === chatActivoId);
       if (!chat || chat.bloqueado) return;
 
-      chat.mensajes.push({
+      const msgObj = {
         texto,
         tipo: "sent",
         hora: horaActual(),
-        esAudio
-      });
+        esAudio,
+        entregado: chat.esBot ? true : false,
+        leido: false
+      };
+
+      chat.mensajes.push(msgObj);
 
       guardar();
       renderizarLista();
@@ -2270,6 +2347,7 @@
       if (chat.esBot) {
         document.getElementById('activeStatus').textContent = "escribiendo...";
         setTimeout(() => {
+          msgObj.leido = true;
           const respuestaBot = esAudio
             ? "🤖 ¡Recibí tu nota de voz! Dale play arriba para escucharla."
             : "Soy el bot de prueba 🤖. Puedes cambiar el fondo de este chat tocando 🎨 arriba.";
@@ -2291,7 +2369,10 @@
 
       const conn = conexiones[chat.numero];
       if (conn && conn.open) {
+        msgObj.entregado = true;
         conn.send({ texto, esAudio });
+        guardar();
+        renderizarChat();
       } else {
         if (!colaPendiente[chat.numero]) colaPendiente[chat.numero] = [];
         colaPendiente[chat.numero].push({ texto, esAudio });
@@ -2349,14 +2430,18 @@
 
       chatActivoId = id;
       cerrarAgregar();
-      renderizarLista();
-      renderizarChat();
 
       document.getElementById('screenLista').classList.add('mobile-hide');
       document.getElementById('screenChat').classList.remove('mobile-hide');
 
       const chat = chats.find(c => c.id === id);
-      if (chat && !chat.esBot && !chat.bloqueado) enlazarContacto(chat.numero);
+      if (chat && !chat.esBot && !chat.bloqueado) {
+        enlazarContacto(chat.numero);
+        notificarLecturaSiCorresponde(chat);
+      }
+
+      renderizarLista();
+      renderizarChat();
     }
 
     function volverLista() {
@@ -2372,11 +2457,21 @@
       renderizarLista();
     }
 
+    function obtenerHtmlChecks(m) {
+      if (m.tipo !== 'sent') return '';
+      if (m.leido) {
+        return '<span class="ticks" title="Leído">✓✓</span>';
+      }
+      if (m.entregado) {
+        return '<span style="color:rgba(233, 237, 239, 0.65); font-weight:bold;" title="Entregado">✓✓</span>';
+      }
+      return '<span style="color:rgba(233, 237, 239, 0.55);" title="Enviado">✓</span>';
+    }
+
     function renderizarChat() {
       const chat = chats.find(c => c.id === chatActivoId);
       if (!chat) return;
 
-      // Aplicar fondo personalizado (foto o color) a la ventana del chat
       const winEl = document.getElementById('screenChat');
       if (chat.fondoFoto && chat.fondoFoto.startsWith('data:image/')) {
         winEl.style.backgroundColor = '#0b141a';
@@ -2436,14 +2531,14 @@
                 <div class="voice-icon">🎤</div>
                 <audio controls preload="metadata" src="${escapar(m.texto)}"></audio>
               </div>
-              <div class="msg-meta"><span>${m.hora}</span>${m.tipo === 'sent' ? '<span class="ticks">✓✓</span>' : ''}</div>
+              <div class="msg-meta"><span>${m.hora}</span>${obtenerHtmlChecks(m)}</div>
             </div>
           `;
         }
         return `
           <div class="msg ${m.tipo}">
             <div>${escapar(m.texto)}</div>
-            <div class="msg-meta"><span>${m.hora}</span>${m.tipo === 'sent' ? '<span class="ticks">✓✓</span>' : ''}</div>
+            <div class="msg-meta"><span>${m.hora}</span>${obtenerHtmlChecks(m)}</div>
           </div>
         `;
       }).join('');

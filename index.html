@@ -1350,6 +1350,88 @@
         winEl.style.backgroundImage = temaObj.bgImage;
         winEl.style.backgroundSize = temaObj.bgSize;
       }
+    const TEMAS_CHAT = {
+      default: {
+        bgColor: "#0b141a",
+        bgImage: "radial-gradient(#182229 1px, transparent 1px)",
+        bgSize: "20px 20px",
+        sentBg: "#005c4b",
+        recvBg: "#202c33"
+      },
+      bosque: {
+        bgColor: "#041f1a",
+        bgImage: "radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.14) 0%, transparent 45%), repeating-linear-gradient(45deg, rgba(16, 185, 129, 0.05) 0 10px, transparent 10px 20px)",
+        bgSize: "auto",
+        sentBg: "#065f46",
+        recvBg: "#11382f"
+      },
+      oceano: {
+        bgColor: "#09152b",
+        bgImage: "radial-gradient(circle at 80% 15%, rgba(56, 189, 248, 0.16) 0%, transparent 45%), radial-gradient(#1e3a8a 1.2px, transparent 1.2px)",
+        bgSize: "22px 22px",
+        sentBg: "#1d4ed8",
+        recvBg: "#172554"
+      },
+      morado: {
+        bgColor: "#140626",
+        bgImage: "radial-gradient(circle at 15% 15%, rgba(192, 132, 252, 0.18) 0%, transparent 45%), repeating-linear-gradient(-45deg, rgba(168, 85, 247, 0.06) 0 8px, transparent 8px 18px)",
+        bgSize: "auto",
+        sentBg: "#7e22ce",
+        recvBg: "#2e1065"
+      },
+      vino: {
+        bgColor: "#24070d",
+        bgImage: "radial-gradient(circle at 85% 20%, rgba(244, 63, 94, 0.16) 0%, transparent 45%), radial-gradient(#4c0519 1.2px, transparent 1.2px)",
+        bgSize: "20px 20px",
+        sentBg: "#9f1239",
+        recvBg: "#3b0a14"
+      },
+      panaderia: {
+        bgColor: "#1f0f05",
+        bgImage: "radial-gradient(circle at 20% 80%, rgba(245, 158, 11, 0.15) 0%, transparent 45%), repeating-linear-gradient(45deg, rgba(217, 119, 6, 0.06) 0 10px, transparent 10px 20px)",
+        bgSize: "auto",
+        sentBg: "#92400e",
+        recvBg: "#381c0a"
+      }
+    };
+
+    function aplicarTemaChat(clave) {
+      const chat = chats.find(c => c.id === chatActivoId);
+      if (!chat) return;
+      chat.tema = clave;
+      chat.fondoColor = "";
+      chat.fondoFoto = "";
+      guardar(); renderizarChat(); cerrarModalFondoChat();
+    }
+    function subirFotoFondoChat(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const chat = chats.find(c => c.id === chatActivoId);
+      if (!chat) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const scale = Math.min(1, 720 / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          chat.fondoFoto = canvas.toDataURL('image/jpeg', 0.72);
+          chat.tema = "default";
+          chat.fondoColor = "";
+          guardar(); renderizarChat(); cerrarModalFondoChat();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+    function restaurarFondoDefaultChat() {
+      const chat = chats.find(c => c.id === chatActivoId);
+      if (!chat) return;
+      chat.tema = "default"; chat.fondoFoto = ""; chat.fondoColor = "";
+      guardar(); renderizarChat(); cerrarModalFondoChat();
+    }
 
     /* GESTIÓN DE AVATAR / FOTO AL AGREGAR O EDITAR CONTACTO */
     function actualizarPreviewPerfil(modo) {
@@ -2050,18 +2132,8 @@
     function renderizarChat() {
       const chat = chats.find(c => c.id === chatActivoId);
       if (!chat) return;
-      const winEl = document.getElementById('screenChat');
-      if (chat.fondoFoto && chat.fondoFoto.startsWith('data:image/')) {
-        winEl.style.backgroundColor = '#0b141a';
-        winEl.style.backgroundImage = `linear-gradient(rgba(11, 20, 26, 0.55), rgba(11, 20, 26, 0.55)), url("${chat.fondoFoto}")`;
-        winEl.style.backgroundSize = 'cover'; winEl.style.backgroundPosition = 'center';
-      } else if (chat.fondoColor) {
-        winEl.style.backgroundImage = 'none'; winEl.style.backgroundColor = chat.fondoColor;
-      } else {
-        winEl.style.backgroundColor = 'var(--chat-bg)';
-        winEl.style.backgroundImage = 'radial-gradient(#182229 1px, transparent 1px)';
-        winEl.style.backgroundSize = '20px 20px';
-      }
+      
+      
 
       document.getElementById('activeAvatar').innerHTML = renderizarAvatarHTML(chat);
       document.getElementById('activeName').textContent = chat.nombre;

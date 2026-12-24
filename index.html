@@ -1304,7 +1304,6 @@
         localStorage.setItem('wa_gh_mis_estados', JSON.stringify(mios));
       } catch (e) {}
     }
-
     function horaActual() {
       const d = new Date();
       return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
@@ -1331,86 +1330,61 @@
       setTimeout(() => { estado.textContent = previo; }, 1500);
     }
 
-    /* FONDO PERSONALIZADO POR CHAT (COLOR O FOTO REAL) */
+    /* FONDO PERSONALIZADO POR CHAT */
     function abrirModalFondoChat() {
       document.getElementById('chatBgFotoInput').value = "";
       document.getElementById('modalFondoChat').style.display = 'flex';
     }
-
     function cerrarModalFondoChat() {
       document.getElementById('modalFondoChat').style.display = 'none';
     }
-
     function aplicarFondoColorChat(color) {
       const chat = chats.find(c => c.id === chatActivoId);
       if (!chat) return;
       chat.fondoColor = color;
       chat.fondoFoto = "";
-      guardar();
-      renderizarChat();
-      cerrarModalFondoChat();
+      guardar(); renderizarChat(); cerrarModalFondoChat();
     }
-
     function subirFotoFondoChat(event) {
       const file = event.target.files[0];
       if (!file) return;
       const chat = chats.find(c => c.id === chatActivoId);
       if (!chat) return;
-
       const reader = new FileReader();
       reader.onload = e => {
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
-          const maxW = 720;
-          const scale = Math.min(1, maxW / img.width);
+          const scale = Math.min(1, 720 / img.width);
           canvas.width = img.width * scale;
           canvas.height = img.height * scale;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
           chat.fondoFoto = canvas.toDataURL('image/jpeg', 0.72);
           chat.fondoColor = "";
-          guardar();
-          renderizarChat();
-          cerrarModalFondoChat();
+          guardar(); renderizarChat(); cerrarModalFondoChat();
         };
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
     }
-
     function restaurarFondoDefaultChat() {
       const chat = chats.find(c => c.id === chatActivoId);
       if (!chat) return;
-      chat.fondoFoto = "";
-      chat.fondoColor = "";
-      guardar();
-      renderizarChat();
-      cerrarModalFondoChat();
+      chat.fondoFoto = ""; chat.fondoColor = "";
+      guardar(); renderizarChat(); cerrarModalFondoChat();
     }
 
     /* GESTIÓN DE AVATAR / FOTO AL AGREGAR O EDITAR CONTACTO */
     function actualizarPreviewPerfil(modo) {
       const previewEl = document.getElementById(modo === 'add' ? 'addAvatarPreview' : 'editAvatarPreview');
       const datos = modo === 'add' ? perfilTempAdd : perfilTempEdit;
-      if (datos.foto) {
-        previewEl.innerHTML = `<img src="${escapar(datos.foto)}">`;
-      } else {
-        previewEl.textContent = datos.emoji || "👤";
-      }
+      previewEl.innerHTML = datos.foto ? `<img src="${escapar(datos.foto)}">` : escapar(datos.emoji || "👤");
     }
-
     function seleccionarEmojiPerfil(modo, emoji) {
-      if (modo === 'add') {
-        perfilTempAdd = { emoji, foto: "" };
-        document.getElementById('addFotoInput').value = "";
-      } else {
-        perfilTempEdit = { emoji, foto: "" };
-        document.getElementById('editFotoInput').value = "";
-      }
+      if (modo === 'add') { perfilTempAdd = { emoji, foto: "" }; document.getElementById('addFotoInput').value = ""; }
+      else { perfilTempEdit = { emoji, foto: "" }; document.getElementById('editFotoInput').value = ""; }
       actualizarPreviewPerfil(modo);
     }
-
     function seleccionarFotoPerfil(modo, event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -1419,19 +1393,13 @@
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
-          const maxSize = 200;
-          const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+          const scale = Math.min(1, 200 / Math.max(img.width, img.height));
           canvas.width = img.width * scale;
           canvas.height = img.height * scale;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
           const fotoComprimida = canvas.toDataURL('image/jpeg', 0.78);
-
-          if (modo === 'add') {
-            perfilTempAdd.foto = fotoComprimida;
-          } else {
-            perfilTempEdit.foto = fotoComprimida;
-          }
+          if (modo === 'add') perfilTempAdd.foto = fotoComprimida;
+          else perfilTempEdit.foto = fotoComprimida;
           actualizarPreviewPerfil(modo);
         };
         img.src = e.target.result;
@@ -1441,10 +1409,8 @@
 
     function toggleAgregar() {
       const drawer = document.getElementById('addDrawer');
-      const estaAbierto = drawer.style.display === 'flex';
-      if (estaAbierto) {
-        cerrarAgregar();
-      } else {
+      if (drawer.style.display === 'flex') cerrarAgregar();
+      else {
         perfilTempAdd = { emoji: "👤", foto: "" };
         document.getElementById('nuevoNumeroInput').value = "";
         document.getElementById('nuevoNombreInput').value = "";
@@ -1454,37 +1420,24 @@
         document.getElementById('nuevoNumeroInput').focus();
       }
     }
-
-    function cerrarAgregar() {
-      document.getElementById('addDrawer').style.display = 'none';
-    }
+    function cerrarAgregar() { document.getElementById('addDrawer').style.display = 'none'; }
 
     function conectarDirecto() {
-      const inputNum = document.getElementById('nuevoNumeroInput');
-      const inputNom = document.getElementById('nuevoNombreInput');
-      const numero = inputNum.value.replace(/\D/g, '');
-      const nombrePersonalizado = inputNom.value.trim();
-
+      const numero = document.getElementById('nuevoNumeroInput').value.replace(/\D/g, '');
+      const nombrePersonalizado = document.getElementById('nuevoNombreInput').value.trim();
       if (!numero || numero === miNumero) return;
-
       const chat = obtenerOCrearChat(numero, false);
       chat.nombre = nombrePersonalizado || ("Usuario " + numero);
       chat.avatar = perfilTempAdd.emoji || "👤";
       chat.foto = perfilTempAdd.foto || "";
       chat.bloqueado = false;
-
-      guardar();
-      cerrarAgregar();
-      renderizarLista();
-      seleccionarChat(chat.id);
-      enlazarContacto(numero);
+      guardar(); cerrarAgregar(); renderizarLista(); seleccionarChat(chat.id); enlazarContacto(numero);
     }
 
     document.getElementById('nuevoNumeroInput').addEventListener('keydown', e => {
       if (e.key === 'Enter') document.getElementById('nuevoNombreInput').focus();
       if (e.key === 'Escape') cerrarAgregar();
     });
-
     document.getElementById('nuevoNombreInput').addEventListener('keydown', e => {
       if (e.key === 'Enter') conectarDirecto();
       if (e.key === 'Escape') cerrarAgregar();
@@ -1494,127 +1447,64 @@
     function abrirEditarContacto() {
       const chat = chats.find(c => c.id === chatActivoId);
       if (!chat) return;
-
       document.getElementById('editNumeroReadonly').value = "Número: " + chat.numero + " (No editable)";
       document.getElementById('editNombreInput').value = chat.nombre;
       document.getElementById('editFotoInput').value = "";
-
       const btnBloqModal = document.getElementById('modalBtnBloquear');
       btnBloqModal.textContent = chat.bloqueado ? "🔓 Desbloquear" : "🚫 Bloquear";
       btnBloqModal.style.display = chat.esBot ? "none" : "inline-block";
-
-      const btnElimModal = document.getElementById('modalBtnEliminar');
-      btnElimModal.style.display = chat.esBot ? "none" : "inline-block";
-
-      perfilTempEdit = {
-        emoji: chat.avatar || "👤",
-        foto: chat.foto || ""
-      };
+      document.getElementById('modalBtnEliminar').style.display = chat.esBot ? "none" : "inline-block";
+      perfilTempEdit = { emoji: chat.avatar || "👤", foto: chat.foto || "" };
       actualizarPreviewPerfil('edit');
       document.getElementById('modalEditarContacto').style.display = 'flex';
     }
-
-    function cerrarEditarContacto() {
-      document.getElementById('modalEditarContacto').style.display = 'none';
-    }
+    function cerrarEditarContacto() { document.getElementById('modalEditarContacto').style.display = 'none'; }
 
     function guardarEdicionContacto() {
       const chat = chats.find(c => c.id === chatActivoId);
       if (!chat) return;
-
       const nuevoNombre = document.getElementById('editNombreInput').value.trim();
       if (nuevoNombre) chat.nombre = nuevoNombre;
       chat.avatar = perfilTempEdit.emoji || "👤";
       chat.foto = perfilTempEdit.foto || "";
-
-      estados.forEach(st => {
-        if (st.numero === chat.numero) {
-          st.nombre = chat.nombre;
-          st.avatar = chat.avatar;
-          st.foto = chat.foto;
-        }
-      });
-
-      guardar();
-      renderizarEstados();
-      renderizarLista();
-      renderizarChat();
-      cerrarEditarContacto();
+      estados.forEach(st => { if (st.numero === chat.numero) { st.nombre = chat.nombre; st.avatar = chat.avatar; st.foto = chat.foto; } });
+      guardar(); renderizarEstados(); renderizarLista(); renderizarChat(); cerrarEditarContacto();
     }
 
     function toggleBloquearChatActual() {
       const chat = chats.find(c => c.id === chatActivoId);
       if (!chat || chat.esBot) return;
-
       chat.bloqueado = !chat.bloqueado;
       if (chat.bloqueado) {
-        if (conexiones[chat.numero]) {
-          try { conexiones[chat.numero].close(); } catch (e) {}
-          delete conexiones[chat.numero];
-        }
-        chat.mensajes.push({
-          texto: "🚫 Bloqueaste a este contacto. Ya no recibirás sus mensajes ni estados.",
-          tipo: "system",
-          hora: horaActual()
-        });
+        if (conexiones[chat.numero]) { try { conexiones[chat.numero].close(); } catch (e) {} delete conexiones[chat.numero]; }
+        chat.mensajes.push({ texto: "🚫 Bloqueaste a este contacto. Ya no recibirás sus mensajes ni estados.", tipo: "system", hora: horaActual() });
       } else {
-        chat.mensajes.push({
-          texto: "🔓 Desbloqueaste a este contacto.",
-          tipo: "system",
-          hora: horaActual()
-        });
+        chat.mensajes.push({ texto: "🔓 Desbloqueaste a este contacto.", tipo: "system", hora: horaActual() });
         enlazarContacto(chat.numero);
       }
-
-      guardar();
-      renderizarLista();
-      renderizarChat();
+      guardar(); renderizarLista(); renderizarChat();
     }
 
     function eliminarChatActual() {
       const chat = chats.find(c => c.id === chatActivoId);
       if (!chat) return;
-
-      if (chat.esBot) {
-        alert("El Bot de Prueba no se puede eliminar, pero puedes vaciar sus mensajes con 🧹.");
-        return;
-      }
-
-      const confirmar = confirm(`¿Seguro que quieres eliminar el chat con "${chat.nombre}"? Se borrará toda la conversación.`);
-      if (!confirmar) return;
-
-      if (conexiones[chat.numero]) {
-        try { conexiones[chat.numero].close(); } catch (e) {}
-        delete conexiones[chat.numero];
-      }
-
+      if (chat.esBot) { alert("El Bot de Prueba no se puede eliminar, pero puedes vaciar sus mensajes con 🧹."); return; }
+      if (!confirm(`¿Seguro que quieres eliminar el chat con "${chat.nombre}"? Se borrará toda la conversación.`)) return;
+      if (conexiones[chat.numero]) { try { conexiones[chat.numero].close(); } catch (e) {} delete conexiones[chat.numero]; }
       estados = estados.filter(e => e.numero !== chat.numero);
       chats = chats.filter(c => c.id !== chat.id);
-
       if (chats.length === 0) chats.push(botDefault);
       chatActivoId = chats[0].id;
-
-      guardar();
-      renderizarEstados();
-      renderizarLista();
-      renderizarChat();
-      volverLista();
+      guardar(); renderizarEstados(); renderizarLista(); renderizarChat(); volverLista();
     }
 
-    window.addEventListener('beforeunload', () => {
-      if (peer) {
-        try { peer.destroy(); } catch (e) {}
-      }
-    });
+    window.addEventListener('beforeunload', () => { if (peer) { try { peer.destroy(); } catch (e) {} } });
 
+    /* RED PEERJS + VISTO REAL */
     function iniciarRed(num) {
       clearTimeout(reintentoTimeout);
       const estado = document.getElementById('estadoRed');
-      if (typeof Peer === 'undefined') {
-        estado.textContent = "⏳ Cargando red...";
-        return;
-      }
-
+      if (typeof Peer === 'undefined') { estado.textContent = "⏳ Cargando red..."; return; }
       if (peer) { try { peer.destroy(); } catch (e) {} }
       estado.textContent = "⏳ Conectando...";
       estado.style.color = "#fbbf24";
@@ -1630,11 +1520,7 @@
       peer.on('disconnected', () => {
         estado.textContent = "⏳ Conectando...";
         estado.style.color = "#fbbf24";
-        try {
-          peer.reconnect();
-        } catch (e) {
-          reintentoTimeout = setTimeout(() => iniciarRed(miNumero), 2000);
-        }
+        try { peer.reconnect(); } catch (e) { reintentoTimeout = setTimeout(() => iniciarRed(miNumero), 2000); }
       });
 
       peer.on('error', err => {
@@ -1647,19 +1533,6 @@
           actualizarEstadoChat(destino, false);
           if (colaPendiente[destino] && colaPendiente[destino].length > 0) {
             colaPendiente[destino] = [];
-           if (err.type === 'unavailable-id') {
-          estado.textContent = "⏳ Conectando...";
-          estado.style.color = "#fbbf24";
-          reintentoTimeout = setTimeout(() => iniciarRed(miNumero), 2500);
-        } else  {
-          const destino = err.message.replace('Could not connect to peer ' + PREFIJO, '');
-          actualizarEstadoChat(destino, false);
-          if (colaPendiente[destino] && colaPendiente[destino].length > 0) {
-            colaPendiente[destino] = [];
-          
-            }
-          }
-            }
           }
         } else if (err.type === 'network' || err.type === 'server-error') {
           estado.textContent = "⏳ Conectando...";
@@ -1671,10 +1544,7 @@
       peer.on('connection', conn => {
         const numRemitente = conn.peer.replace(PREFIJO, '');
         const existente = chats.find(c => c.numero === numRemitente);
-        if (existente && existente.bloqueado) {
-          try { conn.close(); } catch (e) {}
-          return;
-        }
+        if (existente && existente.bloqueado) { try { conn.close(); } catch (e) {} return; }
         obtenerOCrearChat(numRemitente, true);
         escucharConexion(conn, numRemitente);
       });
@@ -1684,41 +1554,28 @@
       let chat = chats.find(c => c.numero === numero);
       if (!chat) {
         chat = {
-          id: "chat-" + numero,
-          numero: numero,
-          nombre: "Usuario " + numero,
-          avatar: "👤",
-          foto: "",
-          esBot: false,
-          enLinea: estaEnLinea,
-          bloqueado: false,
-          fondoColor: "",
-          fondoFoto: "",
-          mensajes: []
+          id: "chat-" + numero, numero: numero, nombre: "Usuario " + numero, avatar: "👤", foto: "",
+          esBot: false, enLinea: estaEnLinea, bloqueado: false, fondoColor: "", fondoFoto: "", mensajes: []
         };
         chats.unshift(chat);
-        guardar();
-        renderizarLista();
+        guardar(); renderizarLista();
       }
       return chat;
     }
 
     function enviarMisEstadosAConexion(conn) {
       if (!conn || !conn.open) return;
-      const misEstados = estados.filter(e => e.numero === miNumero);
-      conn.send({ tipoPaquete: 'lista_estados', estados: misEstados });
+      conn.send({ tipoPaquete: 'lista_estados', estados: estados.filter(e => e.numero === miNumero) });
     }
-       function notificarLecturaSiCorresponde(chat) {
+
+    function notificarLecturaSiCorresponde(chat) {
       if (!chat || chat.esBot || chat.bloqueado) return;
       const appVisible = !document.hidden;
       const enMobileOculto = document.getElementById('screenChat').classList.contains('mobile-hide');
       if (chatActivoId === chat.id && appVisible && !enMobileOculto) {
         let huboNuevos = false;
         chat.mensajes.forEach(m => {
-          if (m.tipo === 'received' && !m.leidoPorMi) {
-            m.leidoPorMi = true;
-            huboNuevos = true;
-          }
+          if (m.tipo === 'received' && !m.leidoPorMi) { m.leidoPorMi = true; huboNuevos = true; }
         });
         const conn = conexiones[chat.numero];
         if (conn && conn.open && (huboNuevos || chat.mensajes.some(m => m.tipo === 'received'))) {
@@ -1737,13 +1594,9 @@
     function escucharConexion(conn, numero) {
       conn.on('open', () => {
         const chatCheck = chats.find(c => c.numero === numero);
-        if (chatCheck && chatCheck.bloqueado) {
-          try { conn.close(); } catch (e) {}
-          return;
-        }
+        if (chatCheck && chatCheck.bloqueado) { try { conn.close(); } catch (e) {} return; }
         conexiones[numero] = conn;
         actualizarEstadoChat(numero, true);
-
         conn.send({ tipoPaquete: 'solicitar_estado' });
         enviarMisEstadosAConexion(conn);
 
@@ -1751,44 +1604,30 @@
           colaPendiente[numero].forEach(paquete => conn.send(paquete));
           colaPendiente[numero] = [];
         }
-
         if (chatCheck) notificarLecturaSiCorresponde(chatCheck);
       });
 
       conn.on('data', data => {
         if (!data) return;
-
         const chatCheck = chats.find(c => c.numero === numero);
         if (chatCheck && chatCheck.bloqueado) return;
 
-        if (data.tipoPaquete === 'solicitar_estado') {
-          enviarMisEstadosAConexion(conn);
-          return;
-        }
+        if (data.tipoPaquete === 'solicitar_estado') { enviarMisEstadosAConexion(conn); return; }
 
-        // Acuse de entregado (doble check gris ✓✓)
         if (data.tipoPaquete === 'confirmar_entrega') {
           const chat = chats.find(c => c.numero === numero);
           if (chat) {
-            chat.mensajes.forEach(m => {
-              if (m.tipo === 'sent' && !m.entregado) m.entregado = true;
-            });
+            chat.mensajes.forEach(m => { if (m.tipo === 'sent' && !m.entregado) m.entregado = true; });
             guardar();
             if (chatActivoId === chat.id) renderizarChat();
           }
           return;
         }
 
-        // Acuse de lectura real (doble check azul ✓✓ cuando abre el chat)
         if (data.tipoPaquete === 'marcar_leido') {
           const chat = chats.find(c => c.numero === numero);
           if (chat) {
-            chat.mensajes.forEach(m => {
-              if (m.tipo === 'sent') {
-                m.entregado = true;
-                m.leido = true;
-              }
-            });
+            chat.mensajes.forEach(m => { if (m.tipo === 'sent') { m.entregado = true; m.leido = true; } });
             guardar();
             if (chatActivoId === chat.id) renderizarChat();
           }
@@ -1800,16 +1639,9 @@
           estados = estados.filter(e => e.numero !== numero);
           data.estados.forEach(st => {
             estados.push({
-              id: st.id || ("st-" + numero + "-" + Math.random()),
-              numero: numero,
-              nombre: chatContacto.nombre,
-              avatar: chatContacto.avatar,
-              foto: chatContacto.foto || "",
-              texto: st.texto || "",
-              imagen: st.imagen || "",
-              color: st.color || "#005c4b",
-              hora: st.hora || horaActual(),
-              visto: false
+              id: st.id || ("st-" + numero + "-" + Math.random()), numero: numero, nombre: chatContacto.nombre,
+              avatar: chatContacto.avatar, foto: chatContacto.foto || "", texto: st.texto || "",
+              imagen: st.imagen || "", color: st.color || "#005c4b", hora: st.hora || horaActual(), visto: false
             });
           });
           renderizarEstados();
@@ -1826,47 +1658,27 @@
         const loEstoyLeyendoAhora = (chatActivoId === chat.id && appVisible && !enMobileOculto);
 
         chat.mensajes.push({
-          texto: data.texto,
-          tipo: "received",
-          hora: horaActual(),
-          esAudio: esAudio,
-          leidoPorMi: loEstoyLeyendoAhora
+          texto: data.texto, tipo: "received", hora: horaActual(), esAudio: esAudio, leidoPorMi: loEstoyLeyendoAhora
         });
 
-        // Confirmar entrega siempre, y lectura solo si el chat está abierto y visible
         try {
           conn.send({ tipoPaquete: 'confirmar_entrega' });
-          if (loEstoyLeyendoAhora) {
-            conn.send({ tipoPaquete: 'marcar_leido' });
-          }
+          if (loEstoyLeyendoAhora) conn.send({ tipoPaquete: 'marcar_leido' });
         } catch (e) {}
 
         lanzarNotificacionSistema(chat, data.texto, esAudio);
-
-        guardar();
-        renderizarLista();
-        if (chatActivoId === chat.id) {
-          renderizarChat();
-          bajarAlFinal();
-        }
+        guardar(); renderizarLista();
+        if (chatActivoId === chat.id) { renderizarChat(); bajarAlFinal(); }
       });
 
-      conn.on('close', () => {
-        delete conexiones[numero];
-        actualizarEstadoChat(numero, false);
-      });
-
-      conn.on('error', () => {
-        delete conexiones[numero];
-        actualizarEstadoChat(numero, false);
-      });
+      conn.on('close', () => { delete conexiones[numero]; actualizarEstadoChat(numero, false); });
+      conn.on('error', () => { delete conexiones[numero]; actualizarEstadoChat(numero, false); });
     }
 
     function enlazarContacto(numero) {
       const chatCheck = chats.find(c => c.numero === numero);
       if (chatCheck && chatCheck.bloqueado) return;
       if (!peer || !peer.open) return;
-
       if (conexiones[numero] && conexiones[numero].open) {
         actualizarEstadoChat(numero, true);
         conexiones[numero].send({ tipoPaquete: 'solicitar_estado' });
@@ -1874,10 +1686,7 @@
       }
       const conn = peer.connect(PREFIJO + numero);
       escucharConexion(conn, numero);
-
-      setTimeout(() => {
-        if (!conn.open) actualizarEstadoChat(numero, false);
-      }, 3500);
+      setTimeout(() => { if (!conn.open) actualizarEstadoChat(numero, false); }, 3500);
     }
 
     function actualizarEstadoChat(numero, enLinea) {
@@ -1894,13 +1703,8 @@
       if (limpio.length < 3) return;
       const anterior = miNumero;
       miNumero = limpio;
-      estados.forEach(e => {
-        if (e.numero === anterior) e.numero = miNumero;
-      });
-      guardar();
-      guardarMisEstados();
-      renderizarEstados();
-      iniciarRed(miNumero);
+      estados.forEach(e => { if (e.numero === anterior) e.numero = miNumero; });
+      guardar(); guardarMisEstados(); renderizarEstados(); iniciarRed(miNumero);
     }
 
     /* SCROLL HACIA ABAJO */
@@ -1908,17 +1712,14 @@
       const area = document.getElementById('messagesArea');
       const btn = document.getElementById('scrollDownBtn');
       if (!area || !btn) return;
-      const distanciaAlFondo = Math.round(area.scrollHeight - area.scrollTop - area.clientHeight);
-      btn.style.display = distanciaAlFondo > 25 ? 'flex' : 'none';
+      btn.style.display = Math.round(area.scrollHeight - area.scrollTop - area.clientHeight) > 25 ? 'flex' : 'none';
     }
-
     function bajarAlFinal() {
       const area = document.getElementById('messagesArea');
       if (!area) return;
       area.scrollTo({ top: area.scrollHeight, behavior: 'smooth' });
       setTimeout(verificarScroll, 350);
     }
-
     window.addEventListener('resize', verificarScroll);
 
     /* ESTADOS Y GESTIÓN */
@@ -1927,7 +1728,6 @@
       const misEstados = estados.filter(e => e.numero === miNumero);
       const ultimoMio = misEstados[0];
       const todosVistosMios = misEstados.length > 0 && misEstados.every(e => e.visto);
-
       const mapaOtros = {};
       estados.filter(e => e.numero !== miNumero).forEach(st => {
         const chatRel = chats.find(c => c.numero === st.numero);
@@ -1940,9 +1740,7 @@
         <div class="story-item" onclick="${misEstados.length > 0 ? `verEstadosDeUsuario('${miNumero}')` : 'abrirCreadorEstado()'}">
           <div class="story-ring ${misEstados.length > 0 ? (todosVistosMios ? 'seen' : '') : 'no-story'}">
             ${misEstados.length > 0 ? `<span class="story-count-badge">${misEstados.length}</span>` : ''}
-            <div class="story-avatar">
-              ${ultimoMio && ultimoMio.imagen ? `<img src="${escapar(ultimoMio.imagen)}">` : '😎'}
-            </div>
+            <div class="story-avatar">${ultimoMio && ultimoMio.imagen ? `<img src="${escapar(ultimoMio.imagen)}">` : '😎'}</div>
             <div class="story-add-badge" onclick="event.stopPropagation(); abrirCreadorEstado()" title="Añadir estado">+</div>
           </div>
           <span class="story-name">Mi estado</span>
@@ -1953,10 +1751,7 @@
         const grupo = mapaOtros[num];
         const primero = grupo[0];
         const todosVistos = grupo.every(e => e.visto);
-        const avatarHtml = primero.imagen
-          ? `<img src="${escapar(primero.imagen)}">`
-          : (primero.foto ? `<img src="${escapar(primero.foto)}">` : escapar(primero.avatar));
-
+        const avatarHtml = primero.imagen ? `<img src="${escapar(primero.imagen)}">` : (primero.foto ? `<img src="${escapar(primero.foto)}">` : escapar(primero.avatar));
         html += `
           <div class="story-item" onclick="verEstadosDeUsuario('${escapar(num)}')">
             <div class="story-ring ${todosVistos ? 'seen' : ''}">
@@ -1967,26 +1762,20 @@
           </div>
         `;
       });
-
       bar.innerHTML = html;
     }
 
     function abrirGestorEstados() {
       const listaEl = document.getElementById('myStoriesList');
       const misEstados = estados.filter(e => e.numero === miNumero);
-      const btnVerTodos = document.getElementById('btnVerTodosMios');
-
-      btnVerTodos.style.display = misEstados.length > 0 ? 'inline-block' : 'none';
-
+      document.getElementById('btnVerTodosMios').style.display = misEstados.length > 0 ? 'inline-block' : 'none';
       if (misEstados.length === 0) {
         listaEl.innerHTML = `<div style="text-align:center; color:var(--muted); padding:24px 10px; font-size:0.9rem;">Aún no has subido ningún estado.<br>Toca <b>"+ Subir nuevo estado"</b> para publicar uno.</div>`;
       } else {
         listaEl.innerHTML = misEstados.map((st, idx) => `
           <div class="my-story-row">
             <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1; cursor:pointer;" onclick="cerrarGestorEstados(); verEstadosDeUsuario('${miNumero}', ${idx});">
-              <div class="my-story-thumb" style="background:${st.color};">
-                ${st.imagen ? `<img src="${escapar(st.imagen)}">` : `<span>${escapar((st.texto || '').slice(0, 14))}</span>`}
-              </div>
+              <div class="my-story-thumb" style="background:${st.color};">${st.imagen ? `<img src="${escapar(st.imagen)}">` : `<span>${escapar((st.texto || '').slice(0, 14))}</span>`}</div>
               <div style="min-width:0; flex:1;">
                 <strong style="font-size:0.88rem; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapar(st.texto || '📷 Foto de estado')}</strong>
                 <small style="color:var(--muted); font-size:0.74rem;">Publicado: ${st.hora}</small>
@@ -1996,20 +1785,13 @@
           </div>
         `).join('');
       }
-
       document.getElementById('modalGestorEstados').style.display = 'flex';
     }
-
-    function cerrarGestorEstados() {
-      document.getElementById('modalGestorEstados').style.display = 'none';
-    }
+    function cerrarGestorEstados() { document.getElementById('modalGestorEstados').style.display = 'none'; }
 
     function eliminarMiEstado(idEstado) {
       estados = estados.filter(e => e.id !== idEstado);
-      guardarMisEstados();
-      renderizarEstados();
-      abrirGestorEstados();
-
+      guardarMisEstados(); renderizarEstados(); abrirGestorEstados();
       Object.values(conexiones).forEach(conn => enviarMisEstadosAConexion(conn));
     }
 
@@ -2017,27 +1799,15 @@
       imagenEstadoBase64 = "";
       document.getElementById('storyTextInput').value = "";
       document.getElementById('storyFileInput').value = "";
-      cambiarColorEstado("#005c4b");
-      actualizarVistaPreviaEstado();
+      cambiarColorEstado("#005c4b"); actualizarVistaPreviaEstado();
       document.getElementById('modalCrearEstado').style.display = 'flex';
     }
-
-    function cerrarCreadorEstado() {
-      document.getElementById('modalCrearEstado').style.display = 'none';
-    }
-
-    function cambiarColorEstado(color) {
-      colorEstadoActual = color;
-      document.getElementById('storyPreviewCard').style.background = color;
-    }
+    function cerrarCreadorEstado() { document.getElementById('modalCrearEstado').style.display = 'none'; }
+    function cambiarColorEstado(color) { colorEstadoActual = color; document.getElementById('storyPreviewCard').style.background = color; }
 
     function actualizarVistaPreviaEstado() {
       const texto = document.getElementById('storyTextInput').value.trim();
-      const card = document.getElementById('storyPreviewCard');
-      card.innerHTML = `
-        ${imagenEstadoBase64 ? `<img src="${imagenEstadoBase64}">` : ''}
-        <span>${escapar(texto || (imagenEstadoBase64 ? '' : 'Escribe algo o sube una foto...'))}</span>
-      `;
+      document.getElementById('storyPreviewCard').innerHTML = `${imagenEstadoBase64 ? `<img src="${imagenEstadoBase64}">` : ''}<span>${escapar(texto || (imagenEstadoBase64 ? '' : 'Escribe algo o sube una foto...'))}</span>`;
     }
 
     function cargarFotoEstado(event) {
@@ -2048,12 +1818,9 @@
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
-          const maxW = 550;
-          const scale = Math.min(1, maxW / img.width);
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const scale = Math.min(1, 550 / img.width);
+          canvas.width = img.width * scale; canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
           imagenEstadoBase64 = canvas.toDataURL('image/jpeg', 0.72);
           actualizarVistaPreviaEstado();
         };
@@ -2065,32 +1832,14 @@
     function publicarEstado() {
       const texto = document.getElementById('storyTextInput').value.trim();
       if (!texto && !imagenEstadoBase64) return;
-
-      const nuevoEstado = {
-        id: "st-" + miNumero + "-" + Date.now(),
-        numero: miNumero,
-        nombre: "Mi estado",
-        avatar: "😎",
-        foto: "",
-        texto: texto,
-        imagen: imagenEstadoBase64,
-        color: colorEstadoActual,
-        hora: horaActual(),
-        visto: false
-      };
-
-      estados.unshift(nuevoEstado);
-      guardarMisEstados();
-      renderizarEstados();
-      cerrarCreadorEstado();
-
+      estados.unshift({ id: "st-" + miNumero + "-" + Date.now(), numero: miNumero, nombre: "Mi estado", avatar: "😎", foto: "", texto: texto, imagen: imagenEstadoBase64, color: colorEstadoActual, hora: horaActual(), visto: false });
+      guardarMisEstados(); renderizarEstados(); cerrarCreadorEstado();
       Object.values(conexiones).forEach(conn => enviarMisEstadosAConexion(conn));
     }
 
     function verEstadosDeUsuario(numero, indiceInicial = 0) {
       listaVisorActual = estados.filter(e => e.numero === numero);
       if (listaVisorActual.length === 0) return;
-
       indiceVisorActual = Math.max(0, Math.min(indiceInicial, listaVisorActual.length - 1));
       document.getElementById('modalVerEstado').style.display = 'flex';
       mostrarSlideVisor();
@@ -2098,11 +1847,7 @@
 
     function mostrarSlideVisor() {
       const st = listaVisorActual[indiceVisorActual];
-      if (!st) {
-        cerrarVisorEstado();
-        return;
-      }
-
+      if (!st) { cerrarVisorEstado(); return; }
       st.visto = true;
       if (st.numero === miNumero) guardarMisEstados();
       renderizarEstados();
@@ -2110,23 +1855,13 @@
       document.getElementById('viewerAvatar').innerHTML = renderizarAvatarHTML(st);
       document.getElementById('viewerName').textContent = st.nombre;
       document.getElementById('viewerTime').textContent = st.hora;
+      document.getElementById('viewerDeleteBtn').style.display = st.numero === miNumero ? 'inline-block' : 'none';
 
-      const deleteBtn = document.getElementById('viewerDeleteBtn');
-      deleteBtn.style.display = st.numero === miNumero ? 'inline-block' : 'none';
-
-      const progContainer = document.getElementById('storyProgressContainer');
-      progContainer.innerHTML = listaVisorActual.map((_, idx) => `
-        <div class="story-progress-segment">
-          <div class="story-progress-fill" id="progFill-${idx}" style="width:${idx < indiceVisorActual ? '100%' : '0%'};"></div>
-        </div>
-      `).join('');
+      document.getElementById('storyProgressContainer').innerHTML = listaVisorActual.map((_, idx) => `<div class="story-progress-segment"><div class="story-progress-fill" id="progFill-${idx}" style="width:${idx < indiceVisorActual ? '100%' : '0%'};"></div></div>`).join('');
 
       const content = document.getElementById('viewerContent');
       content.style.background = st.imagen ? '#0b141a' : st.color;
-      content.innerHTML = `
-        ${st.imagen ? `<img src="${escapar(st.imagen)}">` : ''}
-        ${st.texto ? `<div style="${st.imagen ? 'position:absolute; bottom:24px; left:16px; right:16px; background:rgba(0,0,0,0.65); padding:10px; border-radius:10px; font-size:1rem;' : ''}">${escapar(st.texto)}</div>` : ''}
-      `;
+      content.innerHTML = `${st.imagen ? `<img src="${escapar(st.imagen)}">` : ''}${st.texto ? `<div style="${st.imagen ? 'position:absolute; bottom:24px; left:16px; right:16px; background:rgba(0,0,0,0.65); padding:10px; border-radius:10px; font-size:1rem;' : ''}">${escapar(st.texto)}</div>` : ''}`;
 
       clearInterval(timerEstado);
       let progreso = 0;
@@ -2134,181 +1869,106 @@
       timerEstado = setInterval(() => {
         progreso += 2;
         if (fillActual) fillActual.style.width = progreso + '%';
-        if (progreso >= 100) {
-          siguienteEstadoVisor();
-        }
+        if (progreso >= 100) siguienteEstadoVisor();
       }, 100);
     }
 
     function siguienteEstadoVisor() {
-      if (indiceVisorActual + 1 < listaVisorActual.length) {
-        indiceVisorActual++;
-        mostrarSlideVisor();
-      } else {
-        cerrarVisorEstado();
-      }
+      if (indiceVisorActual + 1 < listaVisorActual.length) { indiceVisorActual++; mostrarSlideVisor(); }
+      else cerrarVisorEstado();
     }
-
     function anteriorEstadoVisor() {
-      if (indiceVisorActual > 0) {
-        indiceVisorActual--;
-        mostrarSlideVisor();
-      } else {
-        mostrarSlideVisor();
-      }
+      if (indiceVisorActual > 0) indiceVisorActual--;
+      mostrarSlideVisor();
     }
 
     function borrarEstadoActualEnVisor() {
       const st = listaVisorActual[indiceVisorActual];
       if (!st || st.numero !== miNumero) return;
       clearInterval(timerEstado);
-
       estados = estados.filter(e => e.id !== st.id);
       listaVisorActual.splice(indiceVisorActual, 1);
-      guardarMisEstados();
-      renderizarEstados();
+      guardarMisEstados(); renderizarEstados();
       Object.values(conexiones).forEach(conn => enviarMisEstadosAConexion(conn));
-
-      if (listaVisorActual.length === 0) {
-        cerrarVisorEstado();
-      } else {
-        if (indiceVisorActual >= listaVisorActual.length) indiceVisorActual = listaVisorActual.length - 1;
-        mostrarSlideVisor();
-      }
+      if (listaVisorActual.length === 0) cerrarVisorEstado();
+      else { if (indiceVisorActual >= listaVisorActual.length) indiceVisorActual = listaVisorActual.length - 1; mostrarSlideVisor(); }
     }
-
-    function cerrarVisorEstado() {
-      clearInterval(timerEstado);
-      document.getElementById('modalVerEstado').style.display = 'none';
-    }
+    function cerrarVisorEstado() { clearInterval(timerEstado); document.getElementById('modalVerEstado').style.display = 'none'; }
 
     /* AUDIO Y MICRÓFONO */
     function obtenerTipoAudioCompatible() {
       const tipos = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus', ''];
-      for (const t of tipos) {
-        if (!t || (window.MediaRecorder && MediaRecorder.isTypeSupported(t))) return t;
-      }
+      for (const t of tipos) { if (!t || (window.MediaRecorder && MediaRecorder.isTypeSupported(t))) return t; }
       return '';
     }
-
     function resetearInterfazMicrofono() {
-      const micBtn = document.getElementById('micBtn');
-      const msgInput = document.getElementById('msgInput');
-      estaGrabando = false;
-      iniciandoGrabacion = false;
-      micBtn.textContent = "🎤";
-      micBtn.classList.remove('recording');
-      msgInput.placeholder = "Mensaje";
-      msgInput.disabled = false;
+      const micBtn = document.getElementById('micBtn'), msgInput = document.getElementById('msgInput');
+      estaGrabando = false; iniciandoGrabacion = false;
+      micBtn.textContent = "🎤"; micBtn.classList.remove('recording');
+      msgInput.placeholder = "Mensaje"; msgInput.disabled = false;
     }
-
     function crearStreamVirtualDeRespaldo() {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       contextoAudioRespaldo = new AudioCtx();
-      if (contextoAudioRespaldo.state === 'suspended') {
-        contextoAudioRespaldo.resume();
-      }
+      if (contextoAudioRespaldo.state === 'suspended') contextoAudioRespaldo.resume();
       const destino = contextoAudioRespaldo.createMediaStreamDestination();
-      const osc = contextoAudioRespaldo.createOscillator();
-      const gain = contextoAudioRespaldo.createGain();
-
+      const osc = contextoAudioRespaldo.createOscillator(), gain = contextoAudioRespaldo.createGain();
       osc.type = 'sine';
       osc.frequency.setValueAtTime(523.25, contextoAudioRespaldo.currentTime);
       osc.frequency.setValueAtTime(659.25, contextoAudioRespaldo.currentTime + 0.2);
       osc.frequency.setValueAtTime(783.99, contextoAudioRespaldo.currentTime + 0.4);
-
       gain.gain.setValueAtTime(0.15, contextoAudioRespaldo.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.01, contextoAudioRespaldo.currentTime + 1.2);
-
-      osc.connect(gain);
-      gain.connect(destino);
-      osc.start();
-
-      return {
-        stream: destino.stream,
-        detener: () => {
-          try { osc.stop(); } catch (e) {}
-          try { contextoAudioRespaldo.close(); } catch (e) {}
-        }
-      };
+      osc.connect(gain); gain.connect(destino); osc.start();
+      return { stream: destino.stream, detener: () => { try { osc.stop(); } catch (e) {} try { contextoAudioRespaldo.close(); } catch (e) {} } };
     }
 
     async function toggleGrabacionAudio() {
       const chat = chats.find(c => c.id === chatActivoId);
-      if (chat && chat.bloqueado) return;
-      if (iniciandoGrabacion) return;
-
-      const micBtn = document.getElementById('micBtn');
-      const msgInput = document.getElementById('msgInput');
+      if ((chat && chat.bloqueado) || iniciandoGrabacion) return;
+      const micBtn = document.getElementById('micBtn'), msgInput = document.getElementById('msgInput');
 
       if (!estaGrabando) {
         iniciandoGrabacion = true;
-        let stream = null;
-        let limpiarRespaldo = null;
-        let esSimulado = false;
-
+        let stream = null, limpiarRespaldo = null, esSimulado = false;
         try {
-          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-            throw new Error("Sin soporte getUserMedia");
-          }
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("Sin getUserMedia");
           stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         } catch (err) {
           try {
             const virtual = crearStreamVirtualDeRespaldo();
-            stream = virtual.stream;
-            limpiarRespaldo = virtual.detener;
-            esSimulado = true;
+            stream = virtual.stream; limpiarRespaldo = virtual.detener; esSimulado = true;
           } catch (fallbackErr) {
-            alert("No se pudo iniciar ni el micrófono ni el modo de respaldo.");
-            resetearInterfazMicrofono();
-            return;
+            alert("No se pudo iniciar el micrófono."); resetearInterfazMicrofono(); return;
           }
         }
-
         try {
           const mimeType = obtenerTipoAudioCompatible();
           mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
           audioChunks = [];
-
-          mediaRecorder.ondataavailable = e => {
-            if (e.data && e.data.size > 0) audioChunks.push(e.data);
-          };
-
+          mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
           mediaRecorder.onstop = () => {
-            const tipoFinal = mediaRecorder.mimeType || 'audio/webm';
-            const audioBlob = new Blob(audioChunks, { type: tipoFinal });
-
+            const audioBlob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
             stream.getTracks().forEach(track => track.stop());
             if (limpiarRespaldo) limpiarRespaldo();
-
             if (audioBlob.size > 100) {
               const reader = new FileReader();
-              reader.onloadend = () => {
-                procesarEnvio(reader.result, true);
-              };
+              reader.onloadend = () => procesarEnvio(reader.result, true);
               reader.readAsDataURL(audioBlob);
             }
           };
-
           mediaRecorder.start(100);
-          estaGrabando = true;
-          iniciandoGrabacion = false;
-          micBtn.textContent = "⏹️";
-          micBtn.classList.add('recording');
-          msgInput.placeholder = esSimulado
-            ? "🎵 Modo respaldo activo... toca ⏹️ para enviar"
-            : "🔴 Grabando voz... toca ⏹️ para enviar";
+          estaGrabando = true; iniciandoGrabacion = false;
+          micBtn.textContent = "⏹️"; micBtn.classList.add('recording');
+          msgInput.placeholder = esSimulado ? "🎵 Modo respaldo... toca ⏹️" : "🔴 Grabando voz... toca ⏹️";
           msgInput.disabled = true;
         } catch (e) {
           if (stream) stream.getTracks().forEach(track => track.stop());
           if (limpiarRespaldo) limpiarRespaldo();
           resetearInterfazMicrofono();
-          alert("No se pudo iniciar la grabación: " + e.message);
         }
       } else {
-        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-          mediaRecorder.stop();
-        }
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
         resetearInterfazMicrofono();
       }
     }
@@ -2316,7 +1976,6 @@
     function enviarMensaje() {
       const chat = chats.find(c => c.id === chatActivoId);
       if (chat && chat.bloqueado) return;
-
       const input = document.getElementById('msgInput');
       const texto = input.value.trim();
       if (!texto) return;
@@ -2328,41 +1987,19 @@
       const chat = chats.find(c => c.id === chatActivoId);
       if (!chat || chat.bloqueado) return;
 
-      const msgObj = {
-        texto,
-        tipo: "sent",
-        hora: horaActual(),
-        esAudio,
-        entregado: chat.esBot ? true : false,
-        leido: false
-      };
-
+      const msgObj = { texto, tipo: "sent", hora: horaActual(), esAudio, entregado: chat.esBot ? true : false, leido: false };
       chat.mensajes.push(msgObj);
-
-      guardar();
-      renderizarLista();
-      renderizarChat();
-      bajarAlFinal();
+      guardar(); renderizarLista(); renderizarChat(); bajarAlFinal();
 
       if (chat.esBot) {
         document.getElementById('activeStatus').textContent = "escribiendo...";
         setTimeout(() => {
           msgObj.leido = true;
-          const respuestaBot = esAudio
-            ? "🤖 ¡Recibí tu nota de voz! Dale play arriba para escucharla."
-            : "Soy el bot de prueba 🤖. Puedes cambiar el fondo de este chat tocando 🎨 arriba.";
-          chat.mensajes.push({
-            texto: respuestaBot,
-            tipo: "received",
-            hora: horaActual(),
-            esAudio: false
-          });
+          const respuestaBot = esAudio ? "🤖 ¡Recibí tu nota de voz! Dale play arriba para escucharla." : "Soy el bot de prueba 🤖. Puedes cambiar el fondo de este chat tocando 🎨 arriba.";
+          chat.mensajes.push({ texto: respuestaBot, tipo: "received", hora: horaActual(), esAudio: false });
           lanzarNotificacionSistema(chat, respuestaBot, false);
           document.getElementById('activeStatus').textContent = "🟢 en línea";
-          guardar();
-          renderizarLista();
-          renderizarChat();
-          bajarAlFinal();
+          guardar(); renderizarLista(); renderizarChat(); bajarAlFinal();
         }, 700);
         return;
       }
@@ -2371,8 +2008,7 @@
       if (conn && conn.open) {
         msgObj.entregado = true;
         conn.send({ texto, esAudio });
-        guardar();
-        renderizarChat();
+        guardar(); renderizarChat();
       } else {
         if (!colaPendiente[chat.numero]) colaPendiente[chat.numero] = [];
         colaPendiente[chat.numero].push({ texto, esAudio });
@@ -2381,38 +2017,24 @@
     }
 
     const msgInputEl = document.getElementById('msgInput');
-    msgInputEl.addEventListener('keydown', e => {
-      if (e.key === 'Enter') enviarMensaje();
-    });
-    msgInputEl.addEventListener('focus', () => {
-      setTimeout(bajarAlFinal, 300);
-    });
+    msgInputEl.addEventListener('keydown', e => { if (e.key === 'Enter') enviarMensaje(); });
+    msgInputEl.addEventListener('focus', () => { setTimeout(bajarAlFinal, 300); });
 
     function renderizarLista() {
       const filtro = document.getElementById('searchInput').value.toLowerCase();
-      const lista = document.getElementById('chatList');
-
-      lista.innerHTML = chats
+      document.getElementById('chatList').innerHTML = chats
         .filter(c => c.nombre.toLowerCase().includes(filtro) || c.numero.includes(filtro))
         .map(c => {
           const ultimo = c.mensajes[c.mensajes.length - 1];
-          const preview = c.bloqueado
-            ? "🚫 Contacto bloqueado"
-            : (ultimo ? (ultimo.esAudio ? "🎤 Nota de voz" : ultimo.texto) : "Toca para escribir");
-          const activo = c.id === chatActivoId ? "active" : "";
-          const clasePunto = c.bloqueado ? "blocked" : (c.enLinea ? "" : "offline");
-
+          const preview = c.bloqueado ? "🚫 Contacto bloqueado" : (ultimo ? (ultimo.esAudio ? "🎤 Nota de voz" : ultimo.texto) : "Toca para escribir");
           return `
-            <div class="chat-item ${activo}" onclick="seleccionarChat('${c.id}')">
+            <div class="chat-item ${c.id === chatActivoId ? "active" : ""}" onclick="seleccionarChat('${c.id}')">
               <div class="avatar-wrap">
                 <div class="avatar">${renderizarAvatarHTML(c)}</div>
-                <span class="online-dot ${clasePunto}"></span>
+                <span class="online-dot ${c.bloqueado ? "blocked" : (c.enLinea ? "" : "offline")}"></span>
               </div>
               <div class="chat-info">
-                <div class="chat-top">
-                  <strong>${escapar(c.nombre)}</strong>
-                  <small>${ultimo ? ultimo.hora : ''}</small>
-                </div>
+                <div class="chat-top"><strong>${escapar(c.nombre)}</strong><small>${ultimo ? ultimo.hora : ''}</small></div>
                 <div class="chat-preview">${escapar(preview)}</div>
               </div>
             </div>
@@ -2421,37 +2043,21 @@
     }
 
     function seleccionarChat(id) {
-      if (estaGrabando) {
-        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-          mediaRecorder.stop();
-        }
-        resetearInterfazMicrofono();
-      }
-
+      if (estaGrabando) { if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop(); resetearInterfazMicrofono(); }
       chatActivoId = id;
       cerrarAgregar();
-
       document.getElementById('screenLista').classList.add('mobile-hide');
       document.getElementById('screenChat').classList.remove('mobile-hide');
-
       const chat = chats.find(c => c.id === id);
       if (chat && !chat.esBot && !chat.bloqueado) {
         enlazarContacto(chat.numero);
         notificarLecturaSiCorresponde(chat);
       }
-
-      renderizarLista();
-      renderizarChat();
+      renderizarLista(); renderizarChat();
     }
 
     function volverLista() {
-      if (estaGrabando) {
-        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-          mediaRecorder.stop();
-        }
-        resetearInterfazMicrofono();
-      }
-
+      if (estaGrabando) { if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop(); resetearInterfazMicrofono(); }
       document.getElementById('screenChat').classList.add('mobile-hide');
       document.getElementById('screenLista').classList.remove('mobile-hide');
       renderizarLista();
@@ -2459,28 +2065,21 @@
 
     function obtenerHtmlChecks(m) {
       if (m.tipo !== 'sent') return '';
-      if (m.leido) {
-        return '<span class="ticks" title="Leído">✓✓</span>';
-      }
-      if (m.entregado) {
-        return '<span style="color:rgba(233, 237, 239, 0.65); font-weight:bold;" title="Entregado">✓✓</span>';
-      }
+      if (m.leido) return '<span class="ticks" title="Leído">✓✓</span>';
+      if (m.entregado) return '<span style="color:rgba(233, 237, 239, 0.65); font-weight:bold;" title="Entregado">✓✓</span>';
       return '<span style="color:rgba(233, 237, 239, 0.55);" title="Enviado">✓</span>';
     }
 
     function renderizarChat() {
       const chat = chats.find(c => c.id === chatActivoId);
       if (!chat) return;
-
       const winEl = document.getElementById('screenChat');
       if (chat.fondoFoto && chat.fondoFoto.startsWith('data:image/')) {
         winEl.style.backgroundColor = '#0b141a';
         winEl.style.backgroundImage = `linear-gradient(rgba(11, 20, 26, 0.55), rgba(11, 20, 26, 0.55)), url("${chat.fondoFoto}")`;
-        winEl.style.backgroundSize = 'cover';
-        winEl.style.backgroundPosition = 'center';
+        winEl.style.backgroundSize = 'cover'; winEl.style.backgroundPosition = 'center';
       } else if (chat.fondoColor) {
-        winEl.style.backgroundImage = 'none';
-        winEl.style.backgroundColor = chat.fondoColor;
+        winEl.style.backgroundImage = 'none'; winEl.style.backgroundColor = chat.fondoColor;
       } else {
         winEl.style.backgroundColor = 'var(--chat-bg)';
         winEl.style.backgroundImage = 'radial-gradient(#182229 1px, transparent 1px)';
@@ -2500,47 +2099,21 @@
       btnElim.style.display = chat.esBot ? "none" : "inline-block";
 
       if (chat.bloqueado) {
-        statusEl.textContent = "🚫 bloqueado";
-        statusEl.className = "blocked-text";
-        btnBloq.textContent = "🔓";
-        btnBloq.title = "Desbloquear contacto";
-        bannerBloq.style.display = "flex";
-        inputArea.style.display = "none";
+        statusEl.textContent = "🚫 bloqueado"; statusEl.className = "blocked-text";
+        btnBloq.textContent = "🔓"; bannerBloq.style.display = "flex"; inputArea.style.display = "none";
       } else {
-        bannerBloq.style.display = "none";
-        inputArea.style.display = "flex";
-        btnBloq.textContent = "🚫";
-        btnBloq.title = "Bloquear contacto";
-
-        if (chat.esBot || chat.enLinea) {
-          statusEl.textContent = "🟢 en línea";
-          statusEl.className = "";
-        } else {
-          statusEl.textContent = "⚪ desconectado (no responde)";
-          statusEl.className = "offline-text";
-        }
+        bannerBloq.style.display = "none"; inputArea.style.display = "flex"; btnBloq.textContent = "🚫";
+        if (chat.esBot || chat.enLinea) { statusEl.textContent = "🟢 en línea"; statusEl.className = ""; }
+        else { statusEl.textContent = "⚪ desconectado (no responde)"; statusEl.className = "offline-text"; }
       }
 
       const area = document.getElementById('messagesArea');
       area.innerHTML = chat.mensajes.map(m => {
         if (m.tipo === 'system') return `<div class="msg system">${escapar(m.texto)}</div>`;
         if (m.esAudio && typeof m.texto === 'string' && m.texto.startsWith('data:audio/')) {
-          return `
-            <div class="msg ${m.tipo}">
-              <div class="voice-bubble">
-                <div class="voice-icon">🎤</div>
-                <audio controls preload="metadata" src="${escapar(m.texto)}"></audio>
-              </div>
-              <div class="msg-meta"><span>${m.hora}</span>${obtenerHtmlChecks(m)}</div>
-            </div>
-          `;
+          return `<div class="msg ${m.tipo}"><div class="voice-bubble"><div class="voice-icon">🎤</div><audio controls preload="metadata" src="${escapar(m.texto)}"></audio></div><div class="msg-meta"><span>${m.hora}</span>${obtenerHtmlChecks(m)}</div></div>`;
         }
-        return `
-          <div class="msg ${m.tipo}">
-            <div>${escapar(m.texto)}</div>
-            <div class="msg-meta"><span>${m.hora}</span>${obtenerHtmlChecks(m)}</div>
-          </div>
-        `;
+        return `<div class="msg ${m.tipo}"><div>${escapar(m.texto)}</div><div class="msg-meta"><span>${m.hora}</span>${obtenerHtmlChecks(m)}</div></div>`;
       }).join('');
 
       area.scrollTop = area.scrollHeight;
@@ -2549,12 +2122,7 @@
 
     function vaciarChatActual() {
       const chat = chats.find(c => c.id === chatActivoId);
-      if (chat) {
-        chat.mensajes = [];
-        guardar();
-        renderizarLista();
-        renderizarChat();
-      }
+      if (chat) { chat.mensajes = []; guardar(); renderizarLista(); renderizarChat(); }
     }
 
     renderizarGrillasEmojis();
@@ -2566,3 +2134,4 @@
   </script>
 </body>
 </html>
+    

@@ -25,824 +25,122 @@
       --border: #2a3942;
       --danger: #ef4444;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      width: 100%;
-      height: 100dvh;
-      background: #090e11;
-      color: var(--text);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      overflow: hidden;
-    }
-
-    .app-container {
-      width: 100%;
-      max-width: 1200px;
-      height: 94dvh;
-      min-height: 0;
-      background: var(--bg-dark);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-      display: grid;
-      grid-template-columns: 360px 1fr;
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.7);
-    }
-
-    .screen {
-      width: 100%;
-      height: 100%;
-      min-height: 0;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      overflow: hidden;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; height: 100dvh; background: #090e11; color: var(--text); display: flex; justify-content: center; align-items: center; overflow: hidden; }
+    .app-container { width: 100%; max-width: 1200px; height: 94dvh; min-height: 0; background: var(--bg-dark); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: grid; grid-template-columns: 360px 1fr; box-shadow: 0 12px 35px rgba(0, 0, 0, 0.7); }
+    .screen { width: 100%; height: 100%; min-height: 0; min-width: 0; display: flex; flex-direction: column; position: relative; overflow: hidden; }
     .sidebar { border-right: 1px solid var(--border); }
-
-    .sidebar-header {
-      background: var(--panel-bg);
-      padding: 14px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-shrink: 0;
-    }
-
-    .sidebar-header h1 {
-      font-size: 1.25rem;
-      color: var(--text);
-      font-weight: 700;
-    }
-
-    .my-id-bar {
-      background: #182229;
-      padding: 8px 14px;
-      font-size: 0.82rem;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-shrink: 0;
-    }
-
-    .my-id-bar input {
-      background: #0b141a;
-      border: 1px solid var(--border);
-      color: #34d399;
-      font-weight: 700;
-      padding: 4px 6px;
-      border-radius: 6px;
-      width: 90px;
-      font-size: 0.85rem;
-      text-align: center;
-    }
-
-    .stories-bar {
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      overflow-x: auto;
-      background: #131d24;
-      flex-shrink: 0;
-    }
-
+    .sidebar-header { background: var(--panel-bg); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+    .sidebar-header h1 { font-size: 1.25rem; color: var(--text); font-weight: 700; }
+    .my-id-bar { background: #182229; padding: 8px 14px; font-size: 0.82rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+    .my-id-bar input { background: #0b141a; border: 1px solid var(--border); color: #34d399; font-weight: 700; padding: 4px 6px; border-radius: 6px; width: 90px; font-size: 0.85rem; text-align: center; }
+    .stories-bar { padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; overflow-x: auto; background: #131d24; flex-shrink: 0; }
     .stories-bar::-webkit-scrollbar { height: 3px; }
     .stories-bar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
-
-    .story-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-      flex-shrink: 0;
-      width: 62px;
-    }
-
-    .story-ring {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      padding: 2px;
-      border: 2.5px solid var(--accent);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      transition: border-color 0.2s;
-    }
-
+    .story-item { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; flex-shrink: 0; width: 62px; }
+    .story-ring { width: 48px; height: 48px; border-radius: 50%; padding: 2px; border: 2.5px solid var(--accent); display: flex; align-items: center; justify-content: center; position: relative; transition: border-color 0.2s; }
     .story-ring.seen { border-color: #64748b; }
     .story-ring.no-story { border: 2px dashed var(--muted); }
-
-    .story-avatar {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      background: #2a3942;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.25rem;
-      overflow: hidden;
-    }
-
-    .story-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .story-add-badge {
-      position: absolute;
-      bottom: -2px;
-      right: -2px;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: var(--accent);
-      color: #0b141a;
-      font-size: 0.85rem;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 2px solid #131d24;
-    }
-
-    .story-count-badge {
-      position: absolute;
-      top: -3px;
-      left: -3px;
-      background: #202c33;
-      color: var(--accent);
-      border: 1px solid var(--accent);
-      font-size: 0.65rem;
-      font-weight: 700;
-      padding: 1px 5px;
-      border-radius: 10px;
-    }
-
-    .story-name {
-      font-size: 0.7rem;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 62px;
-    }
-
-    .search-box {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-      flex-shrink: 0;
-    }
-
-    .search-box input {
-      width: 100%;
-      background: var(--panel-bg);
-      border: none;
-      padding: 9px 14px;
-      border-radius: 20px;
-      color: var(--text);
-      font-size: 0.9rem;
-      outline: none;
-    }
-
-    .chat-list {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      padding-bottom: 85px;
-    }
-
-    .chat-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 16px;
-      cursor: pointer;
-      border-bottom: 1px solid rgba(42, 57, 66, 0.35);
-    }
-
+    .story-avatar { width: 100%; height: 100%; border-radius: 50%; background: #2a3942; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; overflow: hidden; }
+    .story-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .story-add-badge { position: absolute; bottom: -2px; right: -2px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: #0b141a; font-size: 0.85rem; font-weight: 800; display: flex; align-items: center; justify-content: center; border: 2px solid #131d24; }
+    .story-count-badge { position: absolute; top: -3px; left: -3px; background: #202c33; color: var(--accent); border: 1px solid var(--accent); font-size: 0.65rem; font-weight: 700; padding: 1px 5px; border-radius: 10px; }
+    .story-name { font-size: 0.7rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 62px; }
+    .search-box { padding: 10px 12px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+    .search-box input { width: 100%; background: var(--panel-bg); border: none; padding: 9px 14px; border-radius: 20px; color: var(--text); font-size: 0.9rem; outline: none; }
+    .chat-list { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 85px; }
+    .chat-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; cursor: pointer; border-bottom: 1px solid rgba(42, 57, 66, 0.35); }
     .chat-item:hover { background: #182229; }
     .chat-item.active { background: #2a3942; }
-
     .avatar-wrap { position: relative; flex-shrink: 0; }
-
-    .avatar {
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      background: #374248;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.35rem;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-
-    .avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .online-dot {
-      position: absolute;
-      bottom: 1px;
-      right: 1px;
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      background: var(--accent);
-      border: 2px solid var(--bg-dark);
-    }
-
+    .avatar { width: 46px; height: 46px; border-radius: 50%; background: #374248; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; overflow: hidden; flex-shrink: 0; }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .online-dot { position: absolute; bottom: 1px; right: 1px; width: 11px; height: 11px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg-dark); }
     .online-dot.offline { background: #64748b; }
     .online-dot.blocked { background: var(--danger); }
-
     .chat-info { flex: 1; min-width: 0; }
     .chat-top { display: flex; justify-content: space-between; margin-bottom: 3px; }
     .chat-top strong { font-size: 0.96rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .chat-top small { font-size: 0.72rem; color: var(--muted); flex-shrink: 0; }
-
-    .chat-preview {
-      font-size: 0.83rem;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .fab-add {
-      position: absolute;
-      bottom: 20px;
-      right: 18px;
-      width: 54px;
-      height: 54px;
-      border-radius: 16px;
-      background: var(--accent);
-      color: #0b141a;
-      border: none;
-      font-size: 1.8rem;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 15;
-    }
-
+    .chat-preview { font-size: 0.83rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fab-add { position: absolute; bottom: 20px; right: 18px; width: 54px; height: 54px; border-radius: 16px; background: var(--accent); color: #0b141a; border: none; font-size: 1.8rem; font-weight: 700; cursor: pointer; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55); display: flex; align-items: center; justify-content: center; z-index: 15; }
     .fab-add:hover { background: #06cf9c; }
-
-    .add-drawer {
-      position: absolute;
-      bottom: 84px;
-      right: 14px;
-      left: 14px;
-      background: var(--panel-bg);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.85);
-      display: none;
-      z-index: 20;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .add-drawer-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.88rem;
-      color: var(--accent);
-      font-weight: 600;
-    }
-
-    .profile-setup-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .avatar-picker-preview {
-      width: 54px;
-      height: 54px;
-      border-radius: 50%;
-      background: #111b21;
-      border: 2px solid var(--accent);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.6rem;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-
-    .avatar-picker-preview img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .emoji-grid {
-      display: grid;
-      grid-template-columns: repeat(8, 1fr);
-      gap: 5px;
-      max-height: 112px;
-      overflow-y: auto;
-      background: #111b21;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 6px;
-    }
-
+    .add-drawer { position: absolute; bottom: 84px; right: 14px; left: 14px; background: var(--panel-bg); border: 1px solid var(--border); border-radius: 14px; padding: 14px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.85); display: none; z-index: 20; flex-direction: column; gap: 10px; }
+    .add-drawer-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; color: var(--accent); font-weight: 600; }
+    .profile-setup-row { display: flex; align-items: center; gap: 10px; }
+    .avatar-picker-preview { width: 54px; height: 54px; border-radius: 50%; background: #111b21; border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; overflow: hidden; flex-shrink: 0; }
+    .avatar-picker-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .emoji-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; max-height: 112px; overflow-y: auto; background: #111b21; border: 1px solid var(--border); border-radius: 10px; padding: 6px; }
     .emoji-grid::-webkit-scrollbar { width: 4px; }
     .emoji-grid::-webkit-scrollbar-thumb { background: #374248; border-radius: 4px; }
-
-    .emoji-chip {
-      background: #182229;
-      border: 1px solid transparent;
-      border-radius: 7px;
-      padding: 4px 0;
-      cursor: pointer;
-      font-size: 1.12rem;
-      text-align: center;
-      transition: transform 0.1s, border-color 0.1s;
-    }
-
-    .emoji-chip:hover {
-      border-color: var(--accent);
-      transform: scale(1.1);
-    }
-
-    .drawer-input {
-      width: 100%;
-      background: #111b21;
-      border: 1px solid var(--border);
-      padding: 9px 12px;
-      border-radius: 10px;
-      color: var(--text);
-      font-size: 0.9rem;
-      outline: none;
-    }
-
-    .drawer-input:disabled {
-      opacity: 0.6;
-      color: var(--muted);
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #0b141a;
-      border: none;
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-weight: 700;
-      cursor: pointer;
-      width: 100%;
-    }
-
-    .btn-secondary {
-      background: #111b21;
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      cursor: pointer;
-      text-align: center;
-      display: inline-block;
-    }
-
+    .emoji-chip { background: #182229; border: 1px solid transparent; border-radius: 7px; padding: 4px 0; cursor: pointer; font-size: 1.12rem; text-align: center; transition: transform 0.1s, border-color 0.1s; }
+    .emoji-chip:hover { border-color: var(--accent); transform: scale(1.1); }
+    .drawer-input { width: 100%; background: #111b21; border: 1px solid var(--border); padding: 9px 12px; border-radius: 10px; color: var(--text); font-size: 0.9rem; outline: none; }
+    .drawer-input:disabled { opacity: 0.6; color: var(--muted); }
+    .btn-primary { background: var(--accent); color: #0b141a; border: none; padding: 10px 14px; border-radius: 10px; font-weight: 700; cursor: pointer; width: 100%; }
+    .btn-secondary { background: #111b21; color: var(--text); border: 1px solid var(--border); padding: 7px 12px; border-radius: 8px; font-size: 0.82rem; cursor: pointer; text-align: center; display: inline-block; }
     .btn-secondary:hover { border-color: var(--accent); }
-
-    .btn-danger-outline {
-      background: rgba(239, 68, 68, 0.12);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-      flex: 1;
-    }
-
+    .btn-danger-outline { background: rgba(239, 68, 68, 0.12); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); padding: 8px 12px; border-radius: 10px; font-size: 0.84rem; font-weight: 600; cursor: pointer; flex: 1; }
     .btn-danger-outline:hover { background: rgba(239, 68, 68, 0.24); }
-
-    .chat-window {
-      background: var(--chat-bg);
-      background-image: radial-gradient(#182229 1px, transparent 1px);
-      background-size: 20px 20px;
-    }
-
-    .chat-header {
-      background: var(--panel-bg);
-      padding: 11px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--border);
-      flex-shrink: 0;
-    }
-
+    .chat-window { background: var(--chat-bg); background-image: radial-gradient(#182229 1px, transparent 1px); background-size: 20px 20px; }
+    .chat-header { background: var(--panel-bg); padding: 11px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); flex-shrink: 0; }
     .header-user { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .header-user .avatar { width: 40px; height: 40px; font-size: 1.2rem; }
     .header-user strong { font-size: 0.98rem; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .header-user small { display: block; color: var(--accent); font-size: 0.76rem; }
     .header-user small.offline-text { color: var(--muted); }
     .header-user small.blocked-text { color: #fca5a5; }
-
-    .back-btn {
-      display: none;
-      background: transparent;
-      border: none;
-      color: var(--text);
-      font-size: 1.25rem;
-      cursor: pointer;
-      padding: 4px 6px 4px 0;
-    }
-
-    .icon-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-size: 1.05rem;
-      cursor: pointer;
-      padding: 5px 7px;
-      border-radius: 6px;
-    }
-
+    .back-btn { display: none; background: transparent; border: none; color: var(--text); font-size: 1.25rem; cursor: pointer; padding: 4px 6px 4px 0; }
+    .icon-btn { background: transparent; border: none; color: var(--muted); font-size: 1.05rem; cursor: pointer; padding: 5px 7px; border-radius: 6px; }
     .icon-btn:hover { background: #2a3942; color: var(--text); }
-
-    .notif-pill-btn {
-      background: #182229;
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 0.76rem;
-      padding: 4px 8px;
-      border-radius: 14px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .notif-pill-btn.active {
-      border-color: var(--accent);
-      color: #34d399;
-    }
-
-    .messages-area {
-      flex: 1;
-      min-height: 0;
-      padding: 18px;
-      overflow-y: auto;
-      overflow-x: hidden;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      scroll-behavior: smooth;
-    }
-
+    .notif-pill-btn { background: #182229; border: 1px solid var(--border); color: var(--text); font-size: 0.76rem; padding: 4px 8px; border-radius: 14px; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+    .notif-pill-btn.active { border-color: var(--accent); color: #34d399; }
+    .messages-area { flex: 1; min-height: 0; padding: 18px; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 8px; scroll-behavior: smooth; }
     .messages-area::-webkit-scrollbar { width: 6px; }
     .messages-area::-webkit-scrollbar-thumb { background: #374248; border-radius: 4px; }
-
-    .msg {
-      max-width: 72%;
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 0.94rem;
-      line-height: 1.4;
-      word-wrap: break-word;
-      flex-shrink: 0;
-    }
-
+    .msg { max-width: 72%; padding: 8px 12px; border-radius: 10px; font-size: 0.94rem; line-height: 1.4; word-wrap: break-word; flex-shrink: 0; }
     .msg.sent { align-self: flex-end; background: var(--green-msg); border-top-right-radius: 2px; }
     .msg.received { align-self: flex-start; background: var(--gray-msg); border-top-left-radius: 2px; }
-    .msg.system {
-      align-self: center;
-      background: rgba(32, 44, 51, 0.95);
-      color: #fbbf24;
-      font-size: 0.78rem;
-      padding: 6px 14px;
-      border-radius: 14px;
-      text-align: center;
-    }
-
-    .voice-bubble {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 220px;
-      padding: 2px 0;
-    }
-
-    .voice-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: rgba(0, 0, 0, 0.25);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.95rem;
-      flex-shrink: 0;
-    }
-
-    .voice-bubble audio {
-      width: 100%;
-      height: 34px;
-      max-width: 225px;
-      outline: none;
-      border-radius: 18px;
-      color-scheme: dark;
-      filter: invert(90%) hue-rotate(140deg) contrast(1.05);
-      opacity: 0.92;
-    }
-
+    .msg.system { align-self: center; background: rgba(32, 44, 51, 0.95); color: #fbbf24; font-size: 0.78rem; padding: 6px 14px; border-radius: 14px; text-align: center; }
+    .voice-bubble { display: flex; align-items: center; gap: 8px; min-width: 220px; padding: 2px 0; }
+    .voice-icon { width: 32px; height: 32px; border-radius: 50%; background: rgba(0, 0, 0, 0.25); display: flex; align-items: center; justify-content: center; font-size: 0.95rem; flex-shrink: 0; }
+    .voice-bubble audio { width: 100%; height: 34px; max-width: 225px; outline: none; border-radius: 18px; color-scheme: dark; filter: invert(90%) hue-rotate(140deg) contrast(1.05); opacity: 0.92; }
     .msg.sent .voice-bubble audio { background: #00473a; }
     .msg.received .voice-bubble audio { background: #182229; }
-
-    .msg-meta {
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.66rem;
-      color: rgba(233, 237, 239, 0.65);
-      margin-top: 3px;
-    }
-
+    .msg-meta { display: flex; justify-content: flex-end; align-items: center; gap: 4px; font-size: 0.66rem; color: rgba(233, 237, 239, 0.65); margin-top: 3px; }
     .ticks { color: #53bdeb; font-weight: bold; }
-
-    .scroll-down-btn {
-      position: absolute;
-      bottom: 74px;
-      right: 18px;
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      background: #202c33;
-      border: 1px solid #374248;
-      color: #aebac1;
-      cursor: pointer;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 12;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
-    }
-
+    .scroll-down-btn { position: absolute; bottom: 74px; right: 18px; width: 42px; height: 42px; border-radius: 50%; background: #202c33; border: 1px solid #374248; color: #aebac1; cursor: pointer; display: none; align-items: center; justify-content: center; z-index: 12; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65); }
     .scroll-down-btn:hover { background: #2a3942; color: var(--text); }
     .scroll-down-btn svg { width: 22px; height: 22px; fill: currentColor; }
-
-    .blocked-banner {
-      background: #1f161a;
-      border-top: 1px solid rgba(239, 68, 68, 0.35);
-      padding: 12px 16px;
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 0.85rem;
-      color: #fca5a5;
-      flex-shrink: 0;
-    }
-
-    .input-area {
-      background: var(--panel-bg);
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .input-pill {
-      flex: 1;
-      min-width: 0;
-      background: #2a3942;
-      border-radius: 24px;
-      display: flex;
-      align-items: center;
-      padding: 3px 12px;
-    }
-
-    .input-pill input {
-      flex: 1;
-      min-width: 0;
-      background: transparent;
-      border: none;
-      padding: 8px 6px;
-      color: var(--text);
-      font-size: 0.95rem;
-      outline: none;
-    }
-
-    .mic-btn {
-      background: transparent;
-      color: var(--muted);
-      border: none;
-      font-size: 1.15rem;
-      cursor: pointer;
-      padding: 4px 8px;
-      border-radius: 50%;
-    }
-
-    .mic-btn.recording {
-      background: #ef4444;
-      color: white;
-      animation: pulseRec 1s infinite;
-    }
-
-    @keyframes pulseRec {
-      0% { transform: scale(1); }
-      50% { transform: scale(1.12); }
-      100% { transform: scale(1); }
-    }
-
-    .send-btn {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      background: var(--accent);
-      color: #0b141a;
-      border: none;
-      font-size: 1.05rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.88);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 100;
-      padding: 16px;
-    }
-
-    .story-creator-box {
-      background: var(--panel-bg);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      width: 100%;
-      max-width: 410px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      max-height: 90dvh;
-      overflow-y: auto;
-    }
-
-    .my-stories-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      overflow-y: auto;
-      max-height: 320px;
-    }
-
-    .my-story-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #111b21;
-      border: 1px solid var(--border);
-      padding: 8px 10px;
-      border-radius: 10px;
-      gap: 10px;
-    }
-
-    .my-story-thumb {
-      width: 44px;
-      height: 44px;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.7rem;
-      color: #fff;
-      overflow: hidden;
-      flex-shrink: 0;
-      text-align: center;
-    }
-
+    .blocked-banner { background: #1f161a; border-top: 1px solid rgba(239, 68, 68, 0.35); padding: 12px 16px; display: none; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.85rem; color: #fca5a5; flex-shrink: 0; }
+    .input-area { background: var(--panel-bg); padding: 10px 14px; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .input-pill { flex: 1; min-width: 0; background: #2a3942; border-radius: 24px; display: flex; align-items: center; padding: 3px 12px; }
+    .input-pill input { flex: 1; min-width: 0; background: transparent; border: none; padding: 8px 6px; color: var(--text); font-size: 0.95rem; outline: none; }
+    .mic-btn { background: transparent; color: var(--muted); border: none; font-size: 1.15rem; cursor: pointer; padding: 4px 8px; border-radius: 50%; }
+    .mic-btn.recording { background: #ef4444; color: white; animation: pulseRec 1s infinite; }
+    @keyframes pulseRec { 0% { transform: scale(1); } 50% { transform: scale(1.12); } 100% { transform: scale(1); } }
+    .send-btn { width: 42px; height: 42px; border-radius: 50%; background: var(--accent); color: #0b141a; border: none; font-size: 1.05rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+    .story-creator-box { background: var(--panel-bg); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 410px; padding: 18px; display: flex; flex-direction: column; gap: 12px; max-height: 90dvh; overflow-y: auto; }
+    .my-stories-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; max-height: 320px; }
+    .my-story-row { display: flex; align-items: center; justify-content: space-between; background: #111b21; border: 1px solid var(--border); padding: 8px 10px; border-radius: 10px; gap: 10px; }
+    .my-story-thumb { width: 44px; height: 44px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; color: #fff; overflow: hidden; flex-shrink: 0; text-align: center; }
     .my-story-thumb img { width: 100%; height: 100%; object-fit: cover; }
-
-    .story-preview-card {
-      width: 100%;
-      height: 210px;
-      border-radius: 12px;
-      background: #005c4b;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 16px;
-      font-size: 1.2rem;
-      font-weight: 600;
-      color: #fff;
-      overflow: hidden;
-      position: relative;
-    }
-
-    .story-preview-card img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .story-preview-card span {
-      position: relative;
-      z-index: 2;
-      text-shadow: 0 2px 6px rgba(0,0,0,0.8);
-      word-break: break-word;
-    }
-
+    .story-preview-card { width: 100%; height: 210px; border-radius: 12px; background: #005c4b; display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; font-size: 1.2rem; font-weight: 600; color: #fff; overflow: hidden; position: relative; }
+    .story-preview-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .story-preview-card span { position: relative; z-index: 2; text-shadow: 0 2px 6px rgba(0,0,0,0.8); word-break: break-word; }
     .color-dots { display: flex; gap: 8px; justify-content: center; }
-
-    .color-dot {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      cursor: pointer;
-      border: 2px solid #fff;
-    }
-
-    .story-viewer-box {
-      width: 100%;
-      max-width: 420px;
-      height: 82dvh;
-      background: #0b141a;
-      border-radius: 16px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      border: 1px solid var(--border);
-    }
-
+    .color-dot { width: 26px; height: 26px; border-radius: 50%; cursor: pointer; border: 2px solid #fff; }
+    .story-viewer-box { width: 100%; max-width: 420px; height: 82dvh; background: #0b141a; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; position: relative; border: 1px solid var(--border); }
     .story-progress-container { display: flex; gap: 4px; margin: 10px 12px 0; }
     .story-progress-segment { flex: 1; height: 3px; background: rgba(255,255,255,0.25); border-radius: 3px; overflow: hidden; }
     .story-progress-fill { height: 100%; width: 0%; background: var(--accent); }
-
-    .story-viewer-header {
-      padding: 10px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      z-index: 5;
-    }
-
-    .story-viewer-content {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      text-align: center;
-      font-size: 1.45rem;
-      font-weight: 700;
-      position: relative;
-      user-select: none;
-    }
-
+    .story-viewer-header { padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; z-index: 5; }
+    .story-viewer-content { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; text-align: center; font-size: 1.45rem; font-weight: 700; position: relative; user-select: none; }
     .story-viewer-content img { max-width: 100%; max-height: 100%; border-radius: 10px; object-fit: contain; }
     .story-tap-left, .story-tap-right { position: absolute; top: 0; bottom: 0; width: 35%; z-index: 4; cursor: pointer; }
     .story-tap-left { left: 0; }
     .story-tap-right { right: 0; }
-
     @media (max-width: 768px) {
       .app-container { max-width: 100%; height: 100dvh; border-radius: 0; border: none; grid-template-columns: 1fr; }
       .sidebar { border-right: none; }
@@ -869,7 +167,7 @@
       <div class="my-id-bar">
         <span>📱 Tu número:</span>
         <div style="display:flex; gap:3px; align-items:center;">
-                  <input type="text" id="miNumeroInput" readonly title="Tu número único fijo">
+          <input type="text" id="miNumeroInput" readonly title="Tu número único fijo">
           <button class="icon-btn" onclick="copiarMiNumero()" title="Copiar">📋</button>
         </div>
       </div>
@@ -887,7 +185,6 @@
           <span>Nuevo contacto</span>
           <button class="icon-btn" onclick="cerrarAgregar()" style="padding:2px 6px;">✕</button>
         </div>
-
         <div class="profile-setup-row">
           <div class="avatar-picker-preview" id="addAvatarPreview">👤</div>
           <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:6px;">
@@ -895,7 +192,6 @@
             <input type="text" id="nuevoNombreInput" class="drawer-input" placeholder="Nombre o apodo">
           </div>
         </div>
-
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <span style="font-size:0.76rem; color:var(--muted);">Elige un emoji o sube una foto real:</span>
           <label class="btn-secondary">
@@ -903,9 +199,7 @@
             <input type="file" id="addFotoInput" accept="image/*" style="display:none;" onchange="seleccionarFotoPerfil('add', event)">
           </label>
         </div>
-
         <div class="emoji-grid" id="addEmojiGrid"></div>
-
         <button class="btn-primary" onclick="conectarDirecto()">Agregar contacto ➤</button>
       </div>
 
@@ -923,7 +217,7 @@
           </div>
         </div>
         <div style="display:flex; align-items:center; gap:2px;">
-          <button class="icon-btn" onclick="abrirModalFondoChat()" title="Fondo de este chat">🎨</button>
+          <button class="icon-btn" onclick="abrirModalFondoChat()" title="Tema y diseño de este chat">🎨</button>
           <button class="icon-btn" id="btnEditarContacto" onclick="abrirEditarContacto()" title="Personalizar contacto (Privado)">✏️</button>
           <button class="icon-btn" id="btnBloquearChat" onclick="toggleBloquearChatActual()" title="Bloquear o desbloquear">🚫</button>
           <button class="icon-btn" onclick="vaciarChatActual()" title="Vaciar mensajes">🧹</button>
@@ -951,6 +245,7 @@
       </div>
     </main>
   </div>
+
   <div class="modal-overlay" id="modalFondoChat">
     <div class="story-creator-box">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -975,6 +270,7 @@
       </div>
     </div>
   </div>
+
   <div class="modal-overlay" id="modalEditarContacto">
     <div class="story-creator-box">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -982,15 +278,13 @@
         <button class="icon-btn" onclick="cerrarEditarContacto()">✕</button>
       </div>
       <small style="color:var(--muted); font-size:0.78rem;">Solo tú verás estos cambios. El otro usuario no recibirá ningún aviso.</small>
-
       <div class="profile-setup-row">
         <div class="avatar-picker-preview" id="editAvatarPreview">👤</div>
         <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:6px;">
-          <input type="text" id="editNumeroReadonly" class="drawer-input" disabled title="El número no se puede cambiar">
+          <input type="text" id="editNumeroReadonly" class="drawer-input" disabled>
           <input type="text" id="editNombreInput" class="drawer-input" placeholder="Nuevo nombre o apodo">
         </div>
       </div>
-
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <span style="font-size:0.76rem; color:var(--muted);">Elige un emoji o sube una foto real:</span>
         <label class="btn-secondary">
@@ -998,11 +292,8 @@
           <input type="file" id="editFotoInput" accept="image/*" style="display:none;" onchange="seleccionarFotoPerfil('edit', event)">
         </label>
       </div>
-
       <div class="emoji-grid" id="editEmojiGrid"></div>
-
       <button class="btn-primary" onclick="guardarEdicionContacto()">Guardar cambios ✓</button>
-
       <div style="display:flex; gap:8px; border-top:1px solid var(--border); padding-top:10px;">
         <button class="btn-danger-outline" id="modalBtnBloquear" onclick="cerrarEditarContacto(); toggleBloquearChatActual();">🚫 Bloquear</button>
         <button class="btn-danger-outline" id="modalBtnEliminar" onclick="cerrarEditarContacto(); eliminarChatActual();">🗑️ Eliminar chat</button>
@@ -1063,7 +354,7 @@
           </div>
         </div>
         <div style="display:flex; align-items:center; gap:4px;">
-          <button class="icon-btn" id="viewerDeleteBtn" onclick="borrarEstadoActualEnVisor()" title="Borrar" style="display:none;">🗑️</button>
+          <button class="icon-btn" id="viewerDeleteBtn" onclick="borrarEstadoActualEnVisor()" style="display:none;">🗑️</button>
           <button class="icon-btn" onclick="cerrarVisorEstado()">✕</button>
         </div>
       </div>
@@ -1072,34 +363,13 @@
       <div class="story-tap-right" onclick="siguienteEstadoVisor()"></div>
     </div>
   </div>
- <script>
+  <script>
     const PREFIJO = "victor12345maket-wa-";
-    let peer = null;
-    let conexiones = {};
-    let colaPendiente = {};
-    let reintentoTimeout = null;
+    let peer = null, conexiones = {}, colaPendiente = {}, reintentoTimeout = null;
+    let mediaRecorder = null, audioChunks = [], estaGrabando = false, iniciandoGrabacion = false, contextoAudioRespaldo = null;
+    let colorEstadoActual = "#005c4b", imagenEstadoBase64 = "", timerEstado = null, listaVisorActual = [], indiceVisorActual = 0;
 
-    let mediaRecorder = null;
-    let audioChunks = [];
-    let estaGrabando = false;
-    let iniciandoGrabacion = false;
-    let contextoAudioRespaldo = null;
-
-    // Estados y Visor
-    let colorEstadoActual = "#005c4b";
-    let imagenEstadoBase64 = "";
-    let timerEstado = null;
-    let listaVisorActual = [];
-    let indiceVisorActual = 0;
-
-    // Galería amplia de 32 emojis para avatares
-    const LISTA_EMOJIS_AVATAR = [
-      "👤", "😎", "🥳", "😂", "🥰", "🤩", "😇", "🤠",
-      "👨", "👩", "👦", "👧", "👴", "👵", "🧔", "👮",
-      "🦊", "🐱", "🐶", "🦁", "🐼", "🐸", "🐵", "🦄",
-      "🤖", "👾", "👻", "👑", "❤️", "🔥", "🎄", "🎅"
-    ];
-
+    const LISTA_EMOJIS_AVATAR = ["👤","😎","🥳","😂","🥰","🤩","😇","🤠","👨","👩","👦","👧","👴","👵","🧔","👮","🦊","🐱","🐶","🦁","🐼","🐸","🐵","🦄","🤖","👾","👻","👑","❤️","🔥","🎄","🎅"];
     let perfilTempAdd = { emoji: "👤", foto: "" };
     let perfilTempEdit = { emoji: "👤", foto: "" };
 
@@ -1107,76 +377,33 @@
       ['add', 'edit'].forEach(modo => {
         const grid = document.getElementById(modo + 'EmojiGrid');
         if (!grid) return;
-        grid.innerHTML = LISTA_EMOJIS_AVATAR.map(em =>
-          `<button type="button" class="emoji-chip" onclick="seleccionarEmojiPerfil('${modo}', '${em}')">${em}</button>`
-        ).join('');
+        grid.innerHTML = LISTA_EMOJIS_AVATAR.map(em => `<button type="button" class="emoji-chip" onclick="seleccionarEmojiPerfil('${modo}', '${em}')">${em}</button>`).join('');
       });
     }
 
-    // Control de Notificaciones Reales del Sistema
     let notifHabilitadas = true;
-    try {
-      if (localStorage.getItem('wa_gh_notif') === '0') notifHabilitadas = false;
-    } catch (e) {}
+    try { if (localStorage.getItem('wa_gh_notif') === '0') notifHabilitadas = false; } catch (e) {}
 
     function actualizarBotonNotificaciones() {
       const btn = document.getElementById('btnNotifReal');
       if (!btn) return;
-
-      if (!('Notification' in window)) {
-        btn.textContent = "🚫 Sin notif.";
-        btn.classList.remove('active');
-        return;
-      }
-
-      if (Notification.permission === 'denied') {
-        btn.textContent = "🚫 Bloqueadas";
-        btn.classList.remove('active');
-        btn.title = "Las notificaciones están bloqueadas en la configuración de tu navegador";
-        return;
-      }
-
-      if (Notification.permission === 'granted' && notifHabilitadas) {
-        btn.textContent = "🔔 Activas";
-        btn.classList.add('active');
-        btn.title = "Notificaciones reales activas (clic para desactivar)";
-      } else if (Notification.permission === 'granted' && !notifHabilitadas) {
-        btn.textContent = "🔕 Pausadas";
-        btn.classList.remove('active');
-        btn.title = "Notificaciones pausadas (clic para reactivar)";
-      } else {
-        btn.textContent = "🔔 Activar";
-        btn.classList.remove('active');
-        btn.title = "Toca para permitir notificaciones en tu celular o PC";
-      }
+      if (!('Notification' in window)) { btn.textContent = "🚫 Sin notif."; btn.classList.remove('active'); return; }
+      if (Notification.permission === 'denied') { btn.textContent = "🚫 Bloqueadas"; btn.classList.remove('active'); return; }
+      if (Notification.permission === 'granted' && notifHabilitadas) { btn.textContent = "🔔 Activas"; btn.classList.add('active'); }
+      else if (Notification.permission === 'granted' && !notifHabilitadas) { btn.textContent = "🔕 Pausadas"; btn.classList.remove('active'); }
+      else { btn.textContent = "🔔 Activar"; btn.classList.remove('active'); }
     }
 
     function gestionarNotificacionesReales() {
-      if (!('Notification' in window)) {
-        alert("Este navegador no soporta notificaciones del sistema.");
-        return;
-      }
-
-      if (Notification.permission === 'denied') {
-        alert("Tienes las notificaciones bloqueadas para esta página. Actívalas tocando el ícono de candado/ajustes junto a la dirección web arriba.");
-        return;
-      }
-
+      if (!('Notification' in window)) return;
+      if (Notification.permission === 'denied') { alert("Activa las notificaciones en los ajustes del navegador."); return; }
       if (Notification.permission === 'default') {
-        Notification.requestPermission().then(permiso => {
-          if (permiso === 'granted') {
-            notifHabilitadas = true;
-            try { localStorage.setItem('wa_gh_notif', '1'); } catch (e) {}
-            const n = new Notification("WhatsApp Directo", {
-              body: "✅ ¡Notificaciones reales activadas! Cuando te escriban, toca la tarjeta para entrar al chat."
-            });
-            n.onclick = () => { try { window.focus(); } catch (e) {} n.close(); };
-          }
+        Notification.requestPermission().then(p => {
+          if (p === 'granted') { notifHabilitadas = true; try { localStorage.setItem('wa_gh_notif', '1'); } catch (e) {} }
           actualizarBotonNotificaciones();
         }).catch(() => {});
         return;
       }
-
       notifHabilitadas = !notifHabilitadas;
       try { localStorage.setItem('wa_gh_notif', notifHabilitadas ? '1' : '0'); } catch (e) {}
       actualizarBotonNotificaciones();
@@ -1185,63 +412,26 @@
     function lanzarNotificacionSistema(chat, textoMensaje, esAudio) {
       if (!notifHabilitadas || chat.bloqueado) return;
       if (!('Notification' in window) || Notification.permission !== 'granted') return;
-
-      const appOculta = document.hidden || !document.hasFocus();
-      const enOtroChat = chatActivoId !== chat.id;
-      if (!appOculta && !enOtroChat) return;
-
+      if (!(document.hidden || !document.hasFocus()) && chatActivoId === chat.id) return;
       try {
-        const cuerpo = esAudio ? "🎤 Nota de voz recibida" : textoMensaje;
-        const opciones = {
-          body: cuerpo,
-          tag: "wa-msg-" + chat.numero,
-          renotify: true
-        };
-        if (chat.foto && chat.foto.startsWith('data:image/')) {
-          opciones.icon = chat.foto;
-        }
-
-        const notif = new Notification(chat.nombre, opciones);
-
-        notif.onclick = function() {
-          try { window.focus(); } catch (e) {}
-          seleccionarChat(chat.id);
-          notif.close();
-        };
+        const notif = new Notification(chat.nombre, { body: esAudio ? "🎤 Nota de voz recibida" : textoMensaje, tag: "wa-msg-" + chat.numero, renotify: true });
+        notif.onclick = function() { try { window.focus(); } catch (e) {} seleccionarChat(chat.id); notif.close(); };
       } catch (e) {}
     }
 
-    function generarNumeroUnico() {
-      return String(Math.floor(100000 + Math.random() * 899999));
-    }
+    function generarNumeroUnico() { return String(Math.floor(100000 + Math.random() * 899999)); }
 
     let miNumero = "";
     try {
       miNumero = localStorage.getItem('wa_gh_num') || sessionStorage.getItem('wa_gh_num') || "";
-      if (!miNumero) {
-        miNumero = generarNumeroUnico();
-        localStorage.setItem('wa_gh_num', miNumero);
-      }
-    } catch (e) {
-      miNumero = generarNumeroUnico();
-    }
+      if (!miNumero) { miNumero = generarNumeroUnico(); localStorage.setItem('wa_gh_num', miNumero); }
+    } catch (e) { miNumero = generarNumeroUnico(); }
 
     document.getElementById('miNumeroInput').value = miNumero;
 
     const botDefault = {
-      id: "bot",
-      numero: "bot",
-      nombre: "Bot de Prueba",
-      avatar: "🤖",
-      foto: "",
-      esBot: true,
-      enLinea: true,
-      bloqueado: false,
-      fondoColor: "",
-      fondoFoto: "",
-      mensajes: [
-        { texto: "¡Hola! Tu número fijo es " + miNumero + ". Toca 🎨 arriba para poner una foto o color de fondo en cualquier chat.", tipo: "received", hora: "10:00", esAudio: false }
-      ]
+      id: "bot", numero: "bot", nombre: "Bot de Prueba", avatar: "🤖", foto: "", esBot: true, enLinea: true, bloqueado: false, tema: "default", fondoColor: "", fondoFoto: "",
+      mensajes: [{ texto: "¡Hola! Tu número fijo es " + miNumero + ". Toca 🎨 arriba para cambiar el diseño y color de los mensajes.", tipo: "received", hora: "10:00", esAudio: false }]
     };
 
     let chats = [];
@@ -1249,59 +439,29 @@
       const guardado = localStorage.getItem('wa_gh_chats') || sessionStorage.getItem('wa_gh_chats');
       chats = guardado ? JSON.parse(guardado) : [botDefault];
       if (!Array.isArray(chats) || chats.length === 0) chats = [botDefault];
-            chats.forEach(c => { if (Array.isArray(c.mensajes)) c.mensajes = c.mensajes.filter(m => !(m.tipo === 'system' && String(m.texto).includes('no está usando la app'))); });
-      guardar();
+      chats.forEach(c => { if (Array.isArray(c.mensajes)) c.mensajes = c.mensajes.filter(m => !(m.tipo === 'system' && String(m.texto).includes('no está usando la app'))); });
+    } catch (e) { chats = [botDefault]; }
 
-    } catch (e) {
-      chats = [botDefault];
-    }
-
-    const estadoBotDefault = {
-      id: "st-bot-1",
-      numero: "bot",
-      nombre: "Bot de Prueba",
-      avatar: "🤖",
-      foto: "",
-      texto: "¡Bienvenido a WhatsApp Directo! 🎉 Toca '+' en tu círculo o '⚙️' para subir y gestionar tus historias.",
-      imagen: "",
-      color: "#005c4b",
-      hora: "Hoy",
-      visto: false
-    };
-
-    let estados = [estadoBotDefault];
+    let estados = [{ id: "st-bot-1", numero: "bot", nombre: "Bot de Prueba", avatar: "🤖", foto: "", texto: "¡Bienvenido a WhatsApp Directo! 🎉", imagen: "", color: "#005c4b", hora: "Hoy", visto: false }];
     try {
-      const misEstadosGuardados = localStorage.getItem('wa_gh_mis_estados');
-      if (misEstadosGuardados) {
-        const parsed = JSON.parse(misEstadosGuardados);
-        if (Array.isArray(parsed)) {
-          parsed.forEach(st => {
-            st.numero = miNumero;
-            estados.unshift(st);
-          });
-        }
-      }
+      const misEst = localStorage.getItem('wa_gh_mis_estados');
+      if (misEst) { JSON.parse(misEst).forEach(st => { st.numero = miNumero; estados.unshift(st); }); }
     } catch (e) {}
 
     let chatActivoId = chats[0].id;
 
     function guardar() {
       try {
-        const chatsLigeros = chats.map(c => ({
-          ...c,
-          mensajes: c.mensajes.filter(m => !m.esAudio)
-        }));
+        const chatsLigeros = chats.map(c => ({ ...c, mensajes: c.mensajes.filter(m => !m.esAudio) }));
         localStorage.setItem('wa_gh_chats', JSON.stringify(chatsLigeros));
         localStorage.setItem('wa_gh_num', miNumero);
       } catch (e) {}
     }
 
     function guardarMisEstados() {
-      try {
-        const mios = estados.filter(e => e.numero === miNumero);
-        localStorage.setItem('wa_gh_mis_estados', JSON.stringify(mios));
-      } catch (e) {}
+      try { localStorage.setItem('wa_gh_mis_estados', JSON.stringify(estados.filter(e => e.numero === miNumero))); } catch (e) {}
     }
+
     function horaActual() {
       const d = new Date();
       return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
@@ -1328,7 +488,7 @@
       setTimeout(() => { estado.textContent = previo; }, 1500);
     }
 
-    /* FONDO PERSONALIZADO POR CHAT */
+    /* TEMAS CON DISEÑO Y COLOR DE BURBUJAS POR CHAT */
     function abrirModalFondoChat() {
       document.getElementById('chatBgFotoInput').value = "";
       document.getElementById('modalFondoChat').style.display = 'flex';
@@ -1336,20 +496,7 @@
     function cerrarModalFondoChat() {
       document.getElementById('modalFondoChat').style.display = 'none';
     }
-        const winEl = document.getElementById('screenChat');
-      const temaObj = TEMAS_CHAT[chat.tema] || TEMAS_CHAT.default;
-      winEl.style.setProperty('--green-msg', temaObj.sentBg);
-      winEl.style.setProperty('--gray-msg', temaObj.recvBg);
 
-      if (chat.fondoFoto && chat.fondoFoto.startsWith('data:image/')) {
-        winEl.style.backgroundColor = '#0b141a';
-        winEl.style.backgroundImage = `linear-gradient(rgba(11, 20, 26, 0.55), rgba(11, 20, 26, 0.55)), url("${chat.fondoFoto}")`;
-        winEl.style.backgroundSize = 'cover'; winEl.style.backgroundPosition = 'center';
-      } else {
-        winEl.style.backgroundColor = temaObj.bgColor;
-        winEl.style.backgroundImage = temaObj.bgImage;
-        winEl.style.backgroundSize = temaObj.bgSize;
-      }
     const TEMAS_CHAT = {
       default: {
         bgColor: "#0b141a",
@@ -1501,7 +648,6 @@
       if (e.key === 'Enter') conectarDirecto();
       if (e.key === 'Escape') cerrarAgregar();
     });
-
     /* PERSONALIZACIÓN PRIVADA, BLOQUEO Y ELIMINACIÓN DE CHATS */
     function abrirEditarContacto() {
       const chat = chats.find(c => c.id === chatActivoId);
@@ -1614,7 +760,7 @@
       if (!chat) {
         chat = {
           id: "chat-" + numero, numero: numero, nombre: "Usuario " + numero, avatar: "👤", foto: "",
-          esBot: false, enLinea: estaEnLinea, bloqueado: false, fondoColor: "", fondoFoto: "", mensajes: []
+          esBot: false, enLinea: estaEnLinea, bloqueado: false, tema: "default", fondoColor: "", fondoFoto: "", mensajes: []
         };
         chats.unshift(chat);
         guardar(); renderizarLista();
@@ -1755,15 +901,6 @@
         renderizarLista();
         if (chatActivoId === chat.id) renderizarChat();
       }
-    }
-
-    function cambiarMiNumero() {
-      const limpio = document.getElementById('miNumeroInput').value.replace(/\D/g, '');
-      if (limpio.length < 3) return;
-      const anterior = miNumero;
-      miNumero = limpio;
-      estados.forEach(e => { if (e.numero === anterior) e.numero = miNumero; });
-      guardar(); guardarMisEstados(); renderizarEstados(); iniciarRed(miNumero);
     }
 
     /* SCROLL HACIA ABAJO */
@@ -2054,7 +1191,7 @@
         document.getElementById('activeStatus').textContent = "escribiendo...";
         setTimeout(() => {
           msgObj.leido = true;
-          const respuestaBot = esAudio ? "🤖 ¡Recibí tu nota de voz! Dale play arriba para escucharla." : "Soy el bot de prueba 🤖. Puedes cambiar el fondo de este chat tocando 🎨 arriba.";
+          const respuestaBot = esAudio ? "🤖 ¡Recibí tu nota de voz! Dale play arriba para escucharla." : "Soy el bot de prueba 🤖. Puedes cambiar el tema de este chat tocando 🎨 arriba.";
           chat.mensajes.push({ texto: respuestaBot, tipo: "received", hora: horaActual(), esAudio: false });
           lanzarNotificacionSistema(chat, respuestaBot, false);
           document.getElementById('activeStatus').textContent = "🟢 en línea";
@@ -2132,8 +1269,20 @@
     function renderizarChat() {
       const chat = chats.find(c => c.id === chatActivoId);
       if (!chat) return;
-      
-      
+      const winEl = document.getElementById('screenChat');
+      const temaObj = TEMAS_CHAT[chat.tema] || TEMAS_CHAT.default;
+      winEl.style.setProperty('--green-msg', temaObj.sentBg);
+      winEl.style.setProperty('--gray-msg', temaObj.recvBg);
+
+      if (chat.fondoFoto && chat.fondoFoto.startsWith('data:image/')) {
+        winEl.style.backgroundColor = '#0b141a';
+        winEl.style.backgroundImage = `linear-gradient(rgba(11, 20, 26, 0.55), rgba(11, 20, 26, 0.55)), url("${chat.fondoFoto}")`;
+        winEl.style.backgroundSize = 'cover'; winEl.style.backgroundPosition = 'center';
+      } else {
+        winEl.style.backgroundColor = temaObj.bgColor;
+        winEl.style.backgroundImage = temaObj.bgImage;
+        winEl.style.backgroundSize = temaObj.bgSize;
+      }
 
       document.getElementById('activeAvatar').innerHTML = renderizarAvatarHTML(chat);
       document.getElementById('activeName').textContent = chat.nombre;
@@ -2183,4 +1332,3 @@
   </script>
 </body>
 </html>
-    
